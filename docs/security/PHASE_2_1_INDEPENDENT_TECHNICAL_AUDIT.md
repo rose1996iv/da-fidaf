@@ -227,7 +227,7 @@ On `n_test = 151`, expected errors are `< 1` sample, so **any linear classifier 
 
 ## 9. Prioritized Remediation Summary
 
-See the companion [PHASE_2_1_REMEDIATION_PLAN.md](file:///I:/Projects/da-fidaf/docs/architecture/PHASE_2_1_REMEDIATION_PLAN.md) for the exact step-by-step P0/P1/P2/P3 plan and regression test matrix.
+See the companion [PHASE_2_1_REMEDIATION_PLAN.md](../architecture/PHASE_2_1_REMEDIATION_PLAN.md) for the exact step-by-step P0/P1/P2/P3 plan and regression test matrix.
 
 ---
 

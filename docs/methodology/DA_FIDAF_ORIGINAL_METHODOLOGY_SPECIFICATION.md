@@ -1,7 +1,7 @@
 # DA-FIDAF — Original Methodology Specification (Strictly Evidenced Only)
 
 > [!CAUTION]
-> **Missing Primary Source Notice:** The original approved research proposal document could not be located anywhere in `I:\Projects\da-fidaf` or `I:\IoT` (see [ORIGINAL_METHODOLOGY_SOURCE_INVENTORY.md](file:///I:/Projects/da-fidaf/docs/methodology/ORIGINAL_METHODOLOGY_SOURCE_INVENTORY.md)). This specification records **ONLY** elements verifiably attested in secondary on-disk documents (`README.md`, `06_DAFIDAF_EXPERIMENT_SUITABILITY.md`, and the research title) and explicitly marks every unverified methodological detail as **`UNVERIFIABLE — MISSING ORIGINAL PROPOSAL`**. Nothing is invented.
+> **Missing Primary Source Notice:** The original approved research proposal document could not be located anywhere in `I:\Projects\da-fidaf` or `I:\IoT` (see [ORIGINAL_METHODOLOGY_SOURCE_INVENTORY.md](ORIGINAL_METHODOLOGY_SOURCE_INVENTORY.md)). This specification records **ONLY** elements verifiably attested in secondary on-disk documents (`README.md`, `06_DAFIDAF_EXPERIMENT_SUITABILITY.md`, and the research title) and explicitly marks every unverified methodological detail as **`UNVERIFIABLE — MISSING ORIGINAL PROPOSAL`**. Nothing is invented.
 
 ---
 

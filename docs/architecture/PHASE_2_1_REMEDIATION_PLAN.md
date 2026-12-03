@@ -1,6 +1,6 @@
 # DA-FIDAF Phase 2.1 — Prioritized Remediation Plan (Phase 2.2 Sprint)
 
-This plan sequences every finding from [PHASE_2_1_INDEPENDENT_TECHNICAL_AUDIT.md](file:///I:/Projects/da-fidaf/docs/security/PHASE_2_1_INDEPENDENT_TECHNICAL_AUDIT.md) into concrete, testable engineering tasks required to unblock **Phase 3 (Real-Dataset Experiments E1–E4, E6)**.
+This plan sequences every finding from [PHASE_2_1_INDEPENDENT_TECHNICAL_AUDIT.md](../security/PHASE_2_1_INDEPENDENT_TECHNICAL_AUDIT.md) into concrete, testable engineering tasks required to unblock **Phase 3 (Real-Dataset Experiments E1–E4, E6)**.
 
 ---
 

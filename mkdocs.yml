@@ -193,5 +193,52 @@ nav:
           - Phase 3A Privacy Validation: security/PHASE_3A_PRIVACY_VALIDATION_REPORT.md
           - Phase 3B Non-DP Scope & Limitations: security/PHASE_3B_NON_DP_SCOPE_AND_LIMITATIONS.md
 
+  - GAP-1 to GAP-5 Research:
+      - GAP-1 (Controlled Temporal Drift & Attribution):
+          - Overview: research/DA-FIDAF/GAP-1/README.md
+          - Protocol v5.0: research/DA-FIDAF/GAP-1/EXP_GAP_1_Protocol_v5_0.md
+          - Final Experiment Report: research/DA-FIDAF/GAP-1/GAP_1_FINAL_EXPERIMENT_REPORT.md
+          - Post-Confirmatory Audit: research/DA-FIDAF/GAP-1/GAP_1_POST_CONFIRMATORY_AUDIT_REPORT.md
+          - Evidence Ledger Addendum v1.1: research/DA-FIDAF/GAP-1/GAP_1_CROSS_STAGE_EVIDENCE_LEDGER_ADDENDUM_v1_1.md
+      - GAP-2 (Label-Flip & Poisoning Robustness):
+          - Overview: research/DA-FIDAF/GAP-2/README.md
+          - Protocol v3.0: research/DA-FIDAF/GAP-2/EXP_GAP_2_Protocol_v3_0.md
+          - Final Experiment Report: research/DA-FIDAF/GAP-2/GAP_2_FINAL_EXPERIMENT_REPORT.md
+          - Post-Confirmatory Audit: research/DA-FIDAF/GAP-2/GAP_2_POST_CONFIRMATORY_AUDIT_REPORT.md
+          - Evidence Ledger Addendum v1.2: research/DA-FIDAF/GAP-2/GAP_2_CROSS_STAGE_EVIDENCE_LEDGER_ADDENDUM_v1_2.md
+      - GAP-3 (DP-Bounded Federated Adaptation):
+          - Overview: research/DA-FIDAF/GAP-3/README.md
+          - Protocol v3.0: research/DA-FIDAF/GAP-3/EXP_GAP_3_Protocol_v3_0.md
+          - Final Experiment Report: research/DA-FIDAF/GAP-3/GAP_3_FINAL_EXPERIMENT_REPORT.md
+          - Post-Confirmatory Audit: research/DA-FIDAF/GAP-3/GAP_3_POST_CONFIRMATORY_AUDIT_REPORT.md
+          - Evidence Ledger Addendum v1.3: research/DA-FIDAF/GAP-3/GAP_3_CROSS_STAGE_EVIDENCE_LEDGER_ADDENDUM_v1_3.md
+      - GAP-4 (Adaptive & Strategic Adversaries):
+          - Overview: research/DA-FIDAF/GAP-4/README.md
+          - Protocol v2.0: research/DA-FIDAF/GAP-4/EXP_GAP_4_Protocol_v2_0.md
+          - Final Experiment Report: research/DA-FIDAF/GAP-4/GAP_4_FINAL_EXPERIMENT_REPORT.md
+          - Post-Confirmatory Audit: research/DA-FIDAF/GAP-4/GAP_4_POST_CONFIRMATORY_AUDIT_REPORT.md
+          - Evidence Ledger Addendum v1.4: research/DA-FIDAF/GAP-4/GAP_4_CROSS_STAGE_EVIDENCE_LEDGER_ADDENDUM_v1_4.md
+      - GAP-5 (Multi-Corpus Generalization):
+          - Overview: research/DA-FIDAF/GAP-5/README.md
+          - Protocol v2.0 (Frozen): research/DA-FIDAF/GAP-5/EXP_GAP_5_Protocol_v2_0.md
+          - Final Experiment Report: research/DA-FIDAF/GAP-5/GAP_5_FINAL_EXPERIMENT_REPORT.md
+          - Post-Pilot Audit: research/DA-FIDAF/GAP-5/GAP_5_POST_PILOT_AUDIT_REPORT.md
+          - Post-Confirmatory Audit: research/DA-FIDAF/GAP-5/GAP_5_POST_CONFIRMATORY_AUDIT_REPORT.md
+          - Evidence Ledger Addendum v1.5: research/DA-FIDAF/GAP-5/GAP_5_CROSS_STAGE_EVIDENCE_LEDGER_ADDENDUM_v1_5.md
+          - ICDCS 2027 Manuscript (v0.5):
+              - Manuscript v0.5 (Markdown): research/DA-FIDAF/GAP-5/paper_drafting/phase13_manuscript_v0_5/GAP_5_MANUSCRIPT_v0_5_ICDCS.md
+              - Final Submission Readiness Audit: research/DA-FIDAF/GAP-5/paper_drafting/phase13_manuscript_v0_5/GAP_5_V0_5_FINAL_SUBMISSION_READINESS_AUDIT.md
+              - Publication Manifest v0.1: research/DA-FIDAF/GAP-5/paper_drafting/GAP_5_PUBLICATION_MANIFEST_v0_1.md
+          - ICDCS 2027 Preparation (Phase 10):
+              - Requirements Audit: research/DA-FIDAF/GAP-5/paper_drafting/phase10_icdcs_preparation/ICDCS_2027_REQUIREMENTS_AUDIT.md
+              - Scope Fit: research/DA-FIDAF/GAP-5/paper_drafting/phase10_icdcs_preparation/GAP_5_ICDCS_SCOPE_FIT.md
+              - Paper Architecture: research/DA-FIDAF/GAP-5/paper_drafting/phase10_icdcs_preparation/GAP_5_ICDCS_PAPER_ARCHITECTURE.md
+              - P0 Resolution Checklist: research/DA-FIDAF/GAP-5/paper_drafting/phase10_icdcs_preparation/GAP_5_P0_RESOLUTION_CHECKLIST.md
+              - AI Disclosure Inventory: research/DA-FIDAF/GAP-5/paper_drafting/phase10_icdcs_preparation/GAP_5_AI_DISCLOSURE_INVENTORY.md
+              - Phase 10 QA Report: research/DA-FIDAF/GAP-5/paper_drafting/phase10_icdcs_preparation/GAP_5_PHASE10_QA_REPORT.md
+          - Reference Verification (Phase 15):
+              - Local-First Reference Matrix: research/DA-FIDAF/GAP-5/paper_drafting/phase15_reference_verification/GAP_5_PHASE15_LOCAL_FIRST_REFERENCE_MATRIX.md
+              - Content-Level Search Report: research/DA-FIDAF/GAP-5/paper_drafting/phase15_reference_verification/GAP_5_PHASE15_CONTENT_LEVEL_SEARCH_REPORT.md
+
   - References:
       - Citation Policy: references/citation_policy.md

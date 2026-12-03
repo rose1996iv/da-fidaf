@@ -76,7 +76,7 @@ Details: [docs/architecture/system_architecture.md](docs/architecture/system_arc
 
 | Module | Role | Implementation Notes |
 | --- | --- | --- |
-| `src/dafidaf/data/` | Adapters, schemas, train-only preprocessing, chronological splits, logical gateway partitioning | Verified leak-free (`57/57` tests) |
+| `src/dafidaf/data/` | Adapters, schemas, train-only preprocessing, chronological splits, logical gateway partitioning | Verified leak-free (`59/59` tests) |
 | `src/dafidaf/models/` | `ModelInterface` & `LinearLogisticIDS` | Baseline linear IDS (`1D-CNN / TCN` pending) |
 | `src/dafidaf/drift/` | PSI / KS / Page–Hinkley drift detectors and replay buffer | Baseline continual adaptation |
 | `src/dafidaf/attribution/` | `DriftAttackAttributor` multi-evidence engine | v1 baseline; v2 `val_loss_delta` experimental only (high FAR) |
@@ -108,7 +108,7 @@ da-fidaf/
 │   └── references/           # Verified BibTeX bibliography & citation policy
 ├── manifests/                # Verified lightweight dataset metadata JSONs (no raw data)
 ├── src/dafidaf/              # Portable Python 3.12 research framework
-├── tests/                    # 57 unit & synthetic integration tests
+├── tests/                    # 59 unit & synthetic integration tests
 ├── mkdocs.yml                # MkDocs Material configuration
 ├── requirements-docs.txt     # Isolated documentation dependencies
 ├── pyproject.toml / uv.lock  # Core Python 3.12 dependencies
@@ -171,7 +171,7 @@ Details: [docs/development/configuration.md](docs/development/configuration.md)
 
 ## 11. Experiment Reproduction & Testing
 
-Run lint and all `57` automated unit/integration tests (synthetic fixtures only; zero raw dataset required):
+Run lint and all `59` automated unit/integration tests (synthetic fixtures only; zero raw dataset required):
 
 ```powershell
 $env:PYTHONDONTWRITEBYTECODE = "1"

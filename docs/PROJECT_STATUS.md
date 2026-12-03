@@ -1,5 +1,7 @@
 # DA-FIDAF Project Status
 
+> **Historical Baseline Snapshot:** This document preserves the original Stage 2–6 repository scaffolding record. Stages 7–8, Phases 1–3B.2, and the GAP-1 through GAP-5 experimental campaigns (including the GAP-5 ICDCS 2027 v0.5 manuscript package) have since been completed; see the root `README.md`, [Documentation Home](index.md), and [GAP-5 Overview](research/DA-FIDAF/GAP-5/README.md) for current repository status.
+
 ## Implementation Stages
 
 | Stage | Scope | Status |

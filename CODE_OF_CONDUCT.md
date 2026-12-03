@@ -9,4 +9,4 @@ Participants collaborating on the **DA-FIDAF** research repository commit to mai
 3. **Attribution and Confidentiality:** Respect intellectual property, dataset licensing terms, supervisor/institutional review boundaries, and the private status of pre-publication research artifacts.
 4. **Responsible Security Conduct:** Use intrusion detection datasets, attack simulators, and poisoning experiments strictly for defensive research within controlled offline environments.
 
-Concerns or conduct questions should be raised directly with the repository owner once private repository governance contacts are finalized.
+Concerns or conduct questions should be raised directly with the repository owner once formal institutional governance contacts are finalized.

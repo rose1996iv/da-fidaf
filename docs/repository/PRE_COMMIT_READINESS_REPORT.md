@@ -1,12 +1,12 @@
 # DA-FIDAF — Pre-Commit Configuration, GitHub Remote & Preservation Readiness Report
 
 - **Prepared (UTC):** `2026-11-24T20:14Z`
-- **Repository:** `I:\Projects\da-fidaf` (`branch: main`)
+- **Repository:** `<LOCAL_REPO_ROOT>` (`branch: main`)
 - **Target Private GitHub Repository:** `https://github.com/rose1996iv/da-fidaf`
 - **Commit Strategy:** **Option A — Two Separate Commits** (`Commit 1`: 22 Stage 7 baseline files; `Commit 2`: approved replacements + reviewed repository preparation files)
 - **External Evidence Manifests:**
-  - `I:\Projects\da-fidaf-runs\repository-preparation\pre_commit_baseline_snapshot.json`
-  - `I:\Projects\da-fidaf-runs\repository-preparation\pre_commit_readiness_manifest.json`
+  - `<EXTERNAL_RUNS_ROOT>/repository-preparation/pre_commit_baseline_snapshot.json`
+  - `<EXTERNAL_RUNS_ROOT>/repository-preparation/pre_commit_readiness_manifest.json`
 - **Overall Pre-Commit Verdict:** **`CONDITIONAL PASS — READY FOR EXPLICIT COMMIT 1 / COMMIT 2 & PUSH AUTHORIZATION`** *(All technical, security, baseline, identity, and remote-reachability gates PASS; see Section 2 for the documented read-only API ownership/visibility evidence limitation and pending architecture PNG deferral.)*
 
 ---
@@ -18,11 +18,11 @@ Configured strictly with `--local` (never `--global`):
 | Config Scope & Key | Verified Value | Config Origin (`git config --show-origin`) | Status |
 | --- | --- | --- | --- |
 | Effective `user.name` | `Joseph` | `file:.git/config` (repository-local) | **PASS** |
-| Effective `user.email` | `robinsonjoseph.va@gmail.com` | `file:.git/config` (repository-local) | **PASS** |
+| Effective `user.email` | `<REDACTED_EMAIL>` | `file:.git/config` (repository-local) | **PASS** |
 | Local `--local user.name` | `Joseph` | `.git/config` | **PASS** |
-| Local `--local user.email` | `robinsonjoseph.va@gmail.com` | `.git/config` | **PASS** |
-| Global `--global user.name` | `Joseph` *(unchanged)* | `C:/Users/Joseph/.gitconfig` | **PRESERVED** |
-| Global `--global user.email` | `robinsonjoseph.va@gmail.comclear` *(unchanged)* | `C:/Users/Joseph/.gitconfig` | **PRESERVED** |
+| Local `--local user.email` | `<REDACTED_EMAIL>` | `.git/config` | **PASS** |
+| Global `--global user.name` | `Joseph` *(unchanged)* | `<USER_HOME>/.gitconfig` | **PRESERVED** |
+| Global `--global user.email` | `<REDACTED_EMAIL>` *(unchanged)* | `<USER_HOME>/.gitconfig` | **PRESERVED** |
 
 ---
 
@@ -63,7 +63,7 @@ Exactly the **22 originally staged Stage 7 files (`84,102` bytes, `0` unstaged d
 - **Read-Only Safety Invariants Verified:**
   - `.env` and credentials: **Excluded (`0` included)**
   - `.venv/`, `.venv-docs/`, `site/`: **Excluded (`0` included; ignored by approved `.gitignore`)**
-  - Raw datasets (`I:\IoT`) and external runs (`I:\Projects\da-fidaf-runs`): **Excluded (`0` included)**
+  - Raw datasets (`<EXTERNAL_DATA_ROOT>`) and external runs (`<EXTERNAL_RUNS_ROOT>`): **Excluded (`0` included)**
   - `LICENSE`: **Absent (`0` included)**
   - Missing architecture PNGs (`v1`, `v2`): **Absent (`0` fabricated; deferred to later commit)**
   - Temporary `docs/repository/proposed_staged_updates/*` drafts: **Excluded from Commit 2 once applied to root files**
@@ -84,7 +84,7 @@ Exactly the **22 originally staged Stage 7 files (`84,102` bytes, `0` unstaged d
 | 6 | Gitleaks Staged Scan | `0` findings | `0` leaks (`84.10 KB`, `exit 0`) | **PASS** |
 | 7 | Stage 7 Git Baseline Preservation | `22/22` exact blobs, `84,102` bytes | `22/22` exact SHA-1 match, `84,102` bytes, `0` commits, `0` remotes, `0` unstaged diffs | **PASS** |
 | 8 | Approved Proposal SHA-256 Hashes | Exact match on all 3 | `3/3` exact SHA-256 matches (unapplied) | **PASS** |
-| 9 | Repo-Local Git Identity | `Joseph` / `robinsonjoseph.va@gmail.com` (`--local`) | Verified in `.git/config`; global `~/.gitconfig` untouched | **PASS** |
+| 9 | Repo-Local Git Identity | `Joseph` / `<REDACTED_EMAIL>` (`--local`) | Verified in `.git/config`; global `~/.gitconfig` untouched | **PASS** |
 | 10 | GitHub Remote Access | Accessible & empty | `git ls-remote` exit `0`, `0` refs; unauthenticated API HTTP `404` | **PASS (With API Note)** |
 
 ---
@@ -99,7 +99,7 @@ Exactly the **22 originally staged Stage 7 files (`84,102` bytes, `0` unstaged d
 
 ## 7. Final Pre-Publication Identity & 196-File Commit 2 Inventory Audit
 
-- **External Audit Manifest:** `I:\Projects\da-fidaf-runs\repository-preparation\final_identity_and_inventory_audit.json`
+- **External Audit Manifest:** `<EXTERNAL_RUNS_ROOT>/repository-preparation/final_identity_and_inventory_audit.json`
 - **Final Audit Verdict:** **`CONDITIONAL PASS`**
 
 ### 7.1 Authenticated GitHub Identity & Private Visibility Audit
@@ -108,7 +108,7 @@ Exactly the **22 originally staged Stage 7 files (`84,102` bytes, `0` unstaged d
 | --- | --- | --- | --- |
 | Remote existence, auth reachability, and emptiness | `GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never git ls-remote https://github.com/rose1996iv/da-fidaf.git` | `exit 0`, `0` refs (empty repository; `0` commits, `0` branches) | **CONFIRMED** |
 | Non-public visibility check | Unauthenticated `GET https://api.github.com/repos/rose1996iv/da-fidaf` | HTTP `404` (not publicly visible) | **CONFIRMED (Indirect)** |
-| Direct authenticated browser session check (`rose1996iv`, `Private` badge, Settings tab) | Read-only Chrome DevTools inspection (no login, no `gh` install, no credential extraction) | `CHROME_CONNECTION_FAILED`: `DevToolsActivePort` not present at `C:\Users\Joseph\AppData\Local\Google\Chrome\User Data\DevToolsActivePort` | **UNVERIFIED (Limitation Reported)** |
+| Direct authenticated browser session check (`rose1996iv`, `Private` badge, Settings tab) | Read-only Chrome DevTools inspection (no login, no `gh` install, no credential extraction) | `CHROME_CONNECTION_FAILED`: `DevToolsActivePort` not present at `<USER_HOME>\AppData\Local\Google\Chrome\User Data\DevToolsActivePort` | **UNVERIFIED (Limitation Reported)** |
 
 - **Limitation Disclosure:** Because `gh` CLI is not installed, credential/token extraction from Git Credential Manager is strictly prohibited, and Chrome remote debugging (`DevToolsActivePort`) is disabled, the authenticated GitHub login string (`rose1996iv`) and GitHub API `"private": true` boolean could **not** be directly read. The researcher can either confirm visibility/ownership directly in the GitHub Web UI or enable Chrome remote debugging (`chrome://inspect/#remote-debugging`) before authorizing Commit 1, Commit 2, and `git push`.
 

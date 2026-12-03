@@ -9,8 +9,8 @@ All raw and processed IoT datasets remain **permanently outside this Git reposit
 | Dataset Family | Experimental Status in DA-FIDAF | Key Findings from Phase 1 / Phase 3 Audits | Primary Audit Report |
 | --- | --- | --- | --- |
 | **ToN-IoT (Network)** | **Primary Evaluated Dataset** (Phase 3A, 3B, 3B.2) | `23` shards in `Processed_Network_dataset`; Shards `15` and `16` are exact duplicates (excluded); strong chronological campaign-day confounding across Apr 24–29, 2019. | [Phase 3A.1 Consolidation](../dataset/phase3/PHASE_3A_1_DATASET_CONSOLIDATION.md) |
-| **CICIoT2023** | Audited Only (**Not Yet Executed** in E1–E6) | `MERGED_CSV` lacks true wall-clock timestamps (`Time_To_Live` is IP TTL, not timestamp); unsuitable for real chronological drift without separate flow extraction. | [Phase 1 Report 05](../dataset/phase1/05_TEMPORAL_PROVENANCE_AND_DRIFT_FEASIBILITY.md) |
-| **Edge-IIoTset** | Audited Only (**Not Yet Executed** in E1–E6) | Multi-class tabular IoT/IIoT traffic audited in Phase 1; cross-dataset alignment with ToN-IoT and CICIoT2023 requires formal ontology validation (`E5` on `HOLD`). | [Phase 1 Report 04](../dataset/phase1/04_LABEL_SEMANTICS_AND_MAPPING.md) |
+| **CICIoT2023** | Evaluated in **GAP-5** (`320` corpus-separated closed-loop trajectories; `E5` cross-dataset transfer on `HOLD`) | `MERGED_CSV` lacks true wall-clock timestamps (`Time_To_Live` is IP TTL, not timestamp); evaluated strictly corpus-separated under synthetic drift in [GAP-5](../research/DA-FIDAF/GAP-5/README.md) rather than real chronological drift. | [Phase 1 Report 05](../dataset/phase1/05_TEMPORAL_PROVENANCE_AND_DRIFT_FEASIBILITY.md) |
+| **Edge-IIoTset** | Evaluated in **GAP-5** (`60` corpus-separated static Base-FL runs; `E5` cross-dataset transfer on `HOLD`) | Multi-class tabular IoT/IIoT traffic evaluated strictly corpus-separated in [GAP-5](../research/DA-FIDAF/GAP-5/README.md); cross-dataset alignment with ToN-IoT and CICIoT2023 remains on `HOLD` pending ontology validation. | [Phase 1 Report 04](../dataset/phase1/04_LABEL_SEMANTICS_AND_MAPPING.md) |
 
 ---
 

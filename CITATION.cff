@@ -14,8 +14,9 @@ abstract: >-
   federated intrusion detection, multi-evidence drift-versus-attack attribution,
   and robust aggregation in heterogeneous IoT/IIoT networks under Non-IID data,
   concept drift, and adversarial threats. Current evaluated results cover
-  Non-DP baselines on overlapping ToN-IoT windows using simulated logical
-  gateways.
+  Non-DP baselines on overlapping ToN-IoT windows (Phase 3B/3B.2) and strictly
+  corpus-separated Non-DP evaluations on CICIoT2023 and Edge-IIoTset (GAP-5,
+  380 disjoint confirmatory runs) using simulated logical gateways.
 keywords:
   - federated-learning
   - intrusion-detection

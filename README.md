@@ -1,7 +1,7 @@
 # DA-FIDAF — Drift-Aware Federated Intrusion Detection and Attribution Framework
 
-- **Research Status:** `Active PhD Research — Experimental Validation and Development`
-- **Repository Visibility Target:** Private
+- **Research Status:** `Active PhD Research — Experimental Validation and Manuscript Preparation`
+- **Repository Visibility:** Public (`https://github.com/rose1996iv/da-fidaf`)
 - **Documentation Platform:** MkDocs Material (`mkdocs.yml`)
 
 > **A robust, privacy-preserving, and continually adaptive federated intrusion detection framework for heterogeneous IoT/IIoT networks under Non-IID data, concept drift, and adversarial threats.**
@@ -54,9 +54,9 @@ Details: [docs/research/research_objectives.md](docs/research/research_objective
 
 ## 4. Research Scope
 
-- **Evaluated to Date:** Real ToN-IoT network shards (`W1`: Shards `22+23`, `n=89,269`; `W3`: Shards `8–23` excl. duplicate Shard `16`, `n=191,738`; $\text{W1} \subset \text{W3}$), `K=10` simulated logical gateways, `n=5` seeds `[42, 101, 202, 303, 404]`, Non-DP baseline.
-- **Audited Only (Not Yet Executed in E1–E6):** CICIoT2023 and Edge-IIoTset.
-- **Out of Current Verified Scope:** Physical gateway hardware deployment, formal DP/SecAgg deployment guarantees, `1D-CNN / TCN` training, adaptive Byzantine adversaries (ALIE/Min-Max), and E5 cross-dataset transfer.
+- **Evaluated to Date (Phase 3B / 3B.2 — ToN-IoT):** Real ToN-IoT network shards (`W1`: Shards `22+23`, `n=89,269`; `W3`: Shards `8–23` excl. duplicate Shard `16`, `n=191,738`; $\text{W1} \subset \text{W3}$), `K=10` simulated logical gateways, `n=5` seeds `[42, 101, 202, 303, 404]`, Non-DP baseline.
+- **Evaluated to Date (GAP-5 Corpus-Separated Study — CICIoT2023 & Edge-IIoTset):** `380` disjoint confirmatory Non-DP runs (`320` `CICIoT2023` closed-loop trajectories + `60` `Edge-IIoTset` static Base-FL runs) plus `30` reusable `CICIoT2023` $M_0$ anchors across `n=10` fixed seeds (`SEEDS_10`), `20` primary Holm-Bonferroni tests (`3` favorable, `7` adverse, `1` exploratory raw-only adverse, `9` non-significant; independently audited `PASS 7/7`). See [docs/research/DA-FIDAF/GAP-5/README.md](docs/research/DA-FIDAF/GAP-5/README.md).
+- **Out of Current Verified Scope:** Physical gateway hardware deployment, formal DP/SecAgg deployment guarantees, `1D-CNN / TCN` training, adaptive Byzantine adversaries (ALIE/Min-Max in GAP-5), and E5 cross-dataset transfer (`HOLD`).
 
 Details: [docs/research/scope_and_limitations.md](docs/research/scope_and_limitations.md)
 
@@ -123,8 +123,8 @@ Full inventory: [docs/repository/REPOSITORY_INVENTORY.md](docs/repository/REPOSI
 
 Raw datasets, archives, PCAPs, and experiment outputs **remain permanently outside Git** on read-only external storage (`DAFIDAF_DATA_ROOT` / `DAFIDAF_RUNS_ROOT`).
 
-- **ToN-IoT** (Moustafa, 2021): Primary evaluated dataset (Shards `15`/`16` duplicate excluded; W1 $\subset$ W3 overlapping windows).
-- **CICIoT2023** (Neto et al., 2023) & **Edge-IIoTset** (Ferrag et al., 2022): Audited in Phase 1; not yet executed in E1–E6.
+- **ToN-IoT** (Moustafa, 2021): Primary Phase 3B/3B.2 evaluated dataset (Shards `15`/`16` duplicate excluded; W1 $\subset$ W3 overlapping windows).
+- **CICIoT2023** (Neto et al., 2023) & **Edge-IIoTset** (Ferrag et al., 2022): Audited in Phase 1 and evaluated strictly corpus-separated in GAP-5 (`320` `CICIoT2023` closed-loop trajectories + `60` `Edge-IIoTset` static Base-FL runs; `E5` cross-dataset transfer remains `HOLD`). See [docs/research/DA-FIDAF/GAP-5/README.md](docs/research/DA-FIDAF/GAP-5/README.md).
 
 Details: [docs/datasets/dataset_inventory.md](docs/datasets/dataset_inventory.md) · [docs/datasets/data_governance.md](docs/datasets/data_governance.md)
 
@@ -197,7 +197,9 @@ Full reproduction guide: [docs/development/running_experiments.md](docs/developm
 - **Statistical Reanalysis (`n=5`):** Exact paired Student-$t$ ($df=4$) flipped **9 comparisons** from significant (bootstrap) to **non-significant**, including `E6_W3_closedloop_vs_noattr_auc` and `E4_W3_mkrum_vs_fedavg_signflip_auc`.
 - **Integrity (`canonical_sha256_manifest.json`):** `578` files hashed (`470/470` original Phase 3B LF-verified; `60/60` Phase 3B.2 raw-byte LF-verified `100%`).
 
-Full results & figures: [docs/results/results_overview.md](docs/results/results_overview.md) · [docs/results/figures/FIGURE_CATALOG.md](docs/results/figures/FIGURE_CATALOG.md)
+- **GAP-5 Multi-Dataset Study (`CICIoT2023` & `Edge-IIoTset`, `380` Disjoint Confirmatory Runs, `20` Holm Tests):** Confirmed bounded `CICIoT2023` Byzantine sign-flip defense over unprotected continual replay (`+0.2129` `F1@0.50`, $p_{\text{Holm}}=0.000196$, `100.0%` stationary round suppression), decisively falsified uncoupled `16/16` minority-aware replay (`6/6` adverse), quantified zero-communication preprocessing trade-offs (`+0.0031` / `-0.0103`), and confirmed capture-order `Edge-IIoTset` HTTP/MQTT protocol sensitivity (`+0.0107`, $p_{\text{Holm}} < 10^{-8}$) vanishing under whole-file holdout (`-0.0009` NS). See [docs/research/DA-FIDAF/GAP-5/README.md](docs/research/DA-FIDAF/GAP-5/README.md) and the working `v0.5` ICDCS manuscript draft [GAP_5_MANUSCRIPT_v0_5_ICDCS.pdf](docs/research/DA-FIDAF/GAP-5/paper_drafting/phase13_manuscript_v0_5/GAP_5_MANUSCRIPT_v0_5_ICDCS.pdf) *(under revision; not accepted or published)*.
+
+Full results & figures: [docs/results/results_overview.md](docs/results/results_overview.md) · [docs/results/figures/FIGURE_CATALOG.md](docs/results/figures/FIGURE_CATALOG.md) · [docs/research/DA-FIDAF/GAP-5/README.md](docs/research/DA-FIDAF/GAP-5/README.md)
 
 ---
 
@@ -224,4 +226,4 @@ See [docs/results/limitations.md](docs/results/limitations.md) and [docs/methodo
 
 - **Citation:** See [CITATION.cff](CITATION.cff) and [docs/references/citation_policy.md](docs/references/citation_policy.md) (no invented DOI or ORCID).
 - **License Status:** **No license granted yet** — licensing and institutional IP ownership are pending explicit researcher and institutional confirmation.
-- **Contributing & Conduct:** See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Contact details are intentionally omitted pending private repository ownership confirmation.
+- **Contributing & Conduct:** See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Contact details are intentionally omitted pending formal institutional ownership confirmation.

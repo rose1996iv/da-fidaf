@@ -11,7 +11,7 @@
 This repository contains research protocols, aggregate experimental evidence, audit reports, and evolving manuscript drafts for the GAP-5 research study. Selected public-safe GAP-5 drafting, citation-verification, aggregate-visual, review, and revision artifacts have been published to this repository as documented in [`paper_drafting/GAP_5_PUBLICATION_MANIFEST_v0_1.md`](paper_drafting/GAP_5_PUBLICATION_MANIFEST_v0_1.md).
 
 - **Repository Publication vs. Academic Publication:** Archiving and publishing research artifacts in this repository is strictly for versioned research transparency and provenance; it does **not** constitute peer-reviewed academic publication, journal/conference acceptance, or a claim of submission readiness.
-- **Manuscript Status:** The GAP-5 manuscript (`v0.1`–`v0.3`) is an evolving work-in-progress under revision and has **not** yet been accepted or published by any conference or journal.
+- **Manuscript Status:** The GAP-5 manuscript (`v0.1`–`v0.5`, latest working draft in [`paper_drafting/phase13_manuscript_v0_5/GAP_5_MANUSCRIPT_v0_5_ICDCS.pdf`](paper_drafting/phase13_manuscript_v0_5/GAP_5_MANUSCRIPT_v0_5_ICDCS.pdf) with readiness audit [`paper_drafting/phase13_manuscript_v0_5/GAP_5_V0_5_FINAL_SUBMISSION_READINESS_AUDIT.md`](paper_drafting/phase13_manuscript_v0_5/GAP_5_V0_5_FINAL_SUBMISSION_READINESS_AUDIT.md)) is an evolving work-in-progress under revision and has **not** yet been accepted or published by any conference or journal.
 - **Excluded Restricted Material:** Restricted experimental artifacts (including restricted run-level experimental outputs and raw research data) and implementation components subject to institutional review are not included in this repository.
 
 ---

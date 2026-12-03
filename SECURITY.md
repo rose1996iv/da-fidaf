@@ -2,7 +2,7 @@
 
 ## 1. Scope and Repository Status
 
-**DA-FIDAF** is a private, offline PhD research framework for federated intrusion detection research. It is **not** production security software, and current Phase 3B / Phase 3B.2 experiments executed **Non-DP baselines only** without cryptographic Secure Aggregation.
+**DA-FIDAF** is a publicly archived, offline PhD research framework for federated intrusion detection research. It is **not** production security software, and current Phase 3B / Phase 3B.2 / GAP-5 experiments executed **Non-DP baselines only** without cryptographic Secure Aggregation.
 
 ## 2. Offensive Simulation Containment
 
@@ -19,5 +19,5 @@ Adversarial modules under `src/dafidaf/attacks/` (`label_flip`, `data_poisoning`
 If a secret exposure, dependency vulnerability, or repository governance issue is discovered:
 
 1. **Do not** reproduce raw secrets or credentials in issues, commit messages, or reports.
-2. Report the file path and risk privately to the repository owner (formal security contact address pending private GitHub repository setup).
+2. Report the file path and risk privately to the repository owner (formal security contact address pending institutional designation).
 3. Block publication or pushes until the issue is remediated and re-verified with Gitleaks.

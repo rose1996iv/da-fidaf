@@ -1,6 +1,6 @@
 # Contributing to DA-FIDAF
 
-DA-FIDAF is an active **private PhD research repository**. External public contributions are not currently solicited until research validation, methodology alignment, and licensing are finalized.
+DA-FIDAF is an active **public PhD research repository** maintained for versioned research transparency and provenance. External public contributions are not currently solicited until research validation, methodology alignment, and licensing are finalized.
 
 ## Internal Research & Engineering Standards
 

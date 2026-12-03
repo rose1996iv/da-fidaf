@@ -17,11 +17,11 @@
 
 ---
 
-## 2. Draft "Use of AI Disclosure" Paragraph for IEEE ICDCS 2027 (`~115` Words)
+## 2. Updated "Use of AI Disclosure" Paragraph for IEEE ICDCS 2027 (Aligned with Author Confirmation)
 
-*(Insert verbatim after researcher confirms bracketed tool names, within the 11-page limit)*:
+*(Author confirmed Google model via screenshot: `Gemini 4 Neon (Medium; as displayed in the author's model selector)`; ChatGPT and Codex confirmed without retained historical version identifiers)*:
 
-> **Use of AI Disclosure.** Generative AI coding and writing assistants (*[confirm exact tool names, e.g., OpenAI Codex and Google Gemini/Antigravity]*) were used to support software-engineering tasks (unit tests, automated statistical verification, and Matplotlib figure generation), bibliographic metadata checks, structural manuscript editing, and pre-submission auditing. AI tools were **not** used to generate, alter, or fabricate experimental data, statistical results, or bibliographic references. All experimental runs were executed deterministically on public benchmark corpora; all `20` Holm-adjusted primary tests and `457` artifact checksums were independently recomputed and verified; all `32` references were verified against official publisher or PDF records; and the authors reviewed, validated, and take full responsibility for all code, analyses, and text in this manuscript.
+> **Use of AI Disclosure.** During manuscript preparation and supporting workflow documentation, the authors used **ChatGPT (OpenAI)**, **Codex (OpenAI)**, and **Gemini 4 Neon (Medium; as displayed in the author's model selector)** (Google) for manuscript drafting and structural editing, protocol and audit documentation organization, bibliographic metadata checking, and supporting code and figure-script editing. For ChatGPT and Codex, exact historical model version identifiers were not retained in available project records and could not be independently verified. All scientific decisions, pre-registered experimental designs, deterministic execution on public benchmark corpora, data interpretation, and final verification of all numerical results (`20` primary Holm-Bonferroni tests and `457` artifact checksums) remain the sole responsibility of the authors. AI tools were **not** used to fabricate experimental data, statistical outcomes, or bibliographic references.
 
 ---
 

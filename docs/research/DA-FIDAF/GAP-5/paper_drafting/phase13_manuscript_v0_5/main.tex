@@ -1,0 +1,328 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\newfloat{protocol}{t}{lop}
+\floatname{protocol}{Algorithm}
+\usepackage[hidelinks,
+  pdfauthor={Anonymous},
+  pdftitle={Auditing Closed-Loop Federated IoT Intrusion Detection},
+  pdfcreator={},
+  pdfproducer={}]{hyperref}
+
+\begin{document}
+
+\title{Auditing Closed-Loop Federated IoT Intrusion Detection: Pre-Registered Byzantine Defense, Replay Falsification, and Protocol-Shortcut Analysis}
+
+\author{\IEEEauthorblockN{Anonymous Author(s)}
+\IEEEauthorblockA{Double-Blind Submission --- IEEE ICDCS 2027 (Track 5: Interplay of AI and Distributed Systems)}}
+
+\maketitle
+
+\begin{abstract}
+Federated intrusion detection systems (FL-IDS) for Internet of Things (IoT) networks must coordinate decentralized clients under non-identically distributed (non-IID) traffic, concept drift, and Byzantine updates without centralizing raw packets. We present a pre-registered, independently audited, corpus-separated empirical systems study of a drift-aware closed-loop federated intrusion detection framework across two external IoT corpora: binary CICIoT2023 under closed-loop drift-quorum coordination and Byzantine attribution, and Edge-IIoTset under static federated learning comparing capture-order buffered splits against whole-file holdouts. Following a frozen pre-registration protocol across ten fixed random seeds (380 disjoint confirmatory runs plus 30 shared base checkpoints), we evaluate 20 primary hypotheses across eight strictly corpus-separated Holm-Bonferroni families (H1--H8).
+
+The confirmatory record is deliberately balanced: 3 favorable, 7 adverse, 1 exploratory raw-only adverse, and 9 non-significant (NS) outcomes. On CICIoT2023, closed-loop attribution and tiered aggregation confirm Byzantine sign-flip defense over unprotected continual replay (+0.2129 Macro-F1; 95\% confidence interval (CI) [+0.1400, +0.2857]; $p_{\mathrm{Holm}} = 0.000196$), 100.0\% stationary round suppression (0\,B downlink), and Benign Effective Weight Retention (BEWR) of $0.973\text{--}0.991$, while exploratory attribution-free trimmed-mean aggregation achieves similar sign-flip utility (0.7996 vs.\ 0.8040). Conversely, uncoupled 16/16 minority-aware balanced replay is falsified in 6/6 primary tests, and recovery over static models, label-flip defense, and replay forgetting gains are not confirmed. On Edge-IIoTset, HTTP/MQTT protocol features inflate capture-order Macro-F1 (+0.0107, $p_{\mathrm{Holm}} < 10^{-8}$) but show no confirmed gain under unseen-file holdout (-0.0009, NS). All runs are non-differentially private, simulated, and strictly corpus-separated.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Federated learning, distributed intrusion detection, concept drift, Byzantine fault tolerance, empirical auditing, Internet of Things.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Federated intrusion detection in Internet of Things (IoT) deployments poses a coupled distributed-systems and machine-learning coordination problem: heterogeneous edge gateways must collaboratively detect evolving network attacks without centralizing raw traffic, while contending with statistical non-IID skew, temporal covariate shift, and Byzantine model poisoning~\cite{nguyen2019diot,kairouz2021advances,gama2014survey}. In practical federated control planes, three systems tensions arise simultaneously. First, unconditional retraining wastes edge compute and network bandwidth during stationary operation, whereas static federated models can degrade once traffic shifts~\cite{alsamara2026xaifedids,alhelou2026adaptive}. Second, Byzantine sign-flipping clients can collapse unprotected federated averaging under heterogeneous IoT distributions~\cite{nayak2026byzantine}, whereas overly aggressive outlier filters risk quarantining honest clients experiencing legitimate benign drift. Third, federated IDS benchmarks frequently suffer from preprocessing leakage, uncoupled class-rebalancing interactions, and capture-order protocol shortcuts that inflate reported accuracy without transferring across unseen files~\cite{geirhos2020shortcut,arp2022dos}.
+
+Prior evaluations of drift-aware federated intrusion detection have largely focused on single-corpus benchmarks such as ToN-IoT~\cite{moustafa2021toniot} or reported only favorable configurations without pre-registered family-wise error control. To evaluate how closed-loop federated control behaves across distinct operational failure modes without cross-corpus pooling, we conduct a pre-registered, independently audited, strictly corpus-separated empirical study on two external IoT corpora: \textbf{CICIoT2023}~\cite{neto2023ciciot2023} (high-dimensional, 42.24:1 attack-to-benign imbalance, heavy-tailed flow scales) and \textbf{Edge-IIoTset}~\cite{ferrag2022edgeiiotset} (multi-file captures prone to HTTP/MQTT protocol-feature shortcuts). Throughout this paper, the two corpora are never pooled in training, calibration, or statistical inference, and cross-dataset transfer remains outside scope.
+
+We pre-registered three research questions prior to confirmatory execution:
+\begin{itemize}
+  \item \textbf{RQ1 (Closed-Loop Federated Control on CICIoT2023):} Under non-IID partitioning and controlled covariate shift, does quorum-gated drift adaptation coupled with four-tier Byzantine attribution and proportional experience replay confirm fixed-0.50 Macro-F1 recovery over a static model (H1), Byzantine/poisoning defense over unprotected continual replay (H2), and prior-distribution forgetting protection over compute-matched fine-tuning (H3)?
+  \item \textbf{RQ2 (Minority-Aware Replay Under Class Scarcity):} Under CICIoT2023's 42.24:1 benign scarcity, does replacing proportional local replay with a minority-preserving reservoir ($\le 250$ unique benign rows) and fixed 16/16 class-balanced replay---while holding inverse-prior loss weights fixed for single-factor attribution---improve drifted utility (H4) or forgetting (H5)?
+  \item \textbf{RQ3 (Distributed Preprocessing \& Protocol-Shortcut Sensitivity):} How do zero-communication client-local logarithmic scaling ($\varepsilon_{\mathrm{preprocess}} = 0.0$) versus train-only RobustScaler (H6) and full-protocol (\texttt{Clean-19}) versus transport-only (\texttt{TCP-7}) feature schemas under capture-order versus whole-file holdouts (H7, H8) affect federated IDS generalization?
+\end{itemize}
+
+This paper makes four bounded distributed-systems and empirical-auditing contributions:
+\begin{enumerate}
+  \item \textbf{Closed-Loop Federated Control Audit:} We specify and evaluate a six-phase decentralized drift-quorum and four-tier Byzantine-attribution protocol (380 disjoint confirmatory runs, 20 Holm-adjusted primary tests across 10 fixed seeds), confirming bounded sign-flip defense over unprotected replay (+0.2129 Macro-F1, $p_{\mathrm{Holm}} = 0.000196$, 100.0\% malicious recall), 100.0\% stationary round suppression (0\,B downlink), and benign-drift retention ($\mathrm{BEWR} = 0.973\text{--}0.991$), while transparently reporting exploratory near-parity with attribution-free trimmed-mean aggregation (0.7996 vs.\ 0.8040).
+  \item \textbf{Pre-Registered Falsification of Uncoupled Minority-Aware Replay:} We show that stacking 16/16 class-balanced replay onto unchanged inverse-prior class weighting ($\mathrm{clean\_pw} = 0.10$) degrades both Macro-F1 and forgetting across all 6/6 confirmatory tests ($p_{\mathrm{Holm}} \le 6.56\times 10^{-5}$) and worsens probability calibration, measured via Expected Calibration Error (ECE).
+  \item \textbf{Distributed Preprocessing \& Protocol-Shortcut Diagnosis:} We quantify a $-0.0103$ Macro-F1 trade-off ($p_{\mathrm{Holm}} = 0.0475$) for zero-communication logarithmic scaling relative to non-private RobustScaler on CICIoT2023 (+0.0031 for $[-20,20]$ vs.\ $[-10,10]$ clipping, $p_{\mathrm{Holm}} = 0.0380$), and confirm capture-order HTTP/MQTT shortcut inflation on Edge-IIoTset (+0.0107, $p_{\mathrm{Holm}} < 10^{-8}$, $-0.1936$ \texttt{DDoS\_HTTP\_Flood} recall drop) that vanishes under whole-file holdout ($-0.0009$, NS) subject to a disclosed test-composition boundary.
+  \item \textbf{Transparent Negative \& Non-Significant Reporting:} We report non-confirmed recovery over static models (H1: 3/3 NS), non-confirmed label-flip defense (H2: NS, 3.57\% malicious recall), and absent replay forgetting advantage (H3: 0/3 favorable) as explicit empirical boundaries.
+\end{enumerate}
+
+\section{Related Work}
+
+Foundational federated optimization and Byzantine-robust aggregation methods include FedAvg~\cite{mcmahan2017fedavg}, FedProx~\cite{li2020fedprox}, Krum~\cite{blanchard2017krum}, and coordinate-wise trimmed-mean and median aggregation~\cite{yin2018byzantine}. Early federated IoT anomaly detection (D\"IoT)~\cite{nguyen2019diot} demonstrated decentralized gateway training without raw traffic sharing, while benchmark corpora such as ToN-IoT~\cite{moustafa2021toniot}, CICIoT2023~\cite{neto2023ciciot2023}, and Edge-IIoTset~\cite{ferrag2022edgeiiotset} enabled multi-attack evaluation.
+
+Recent federated IoT IDS proposals address non-stationary traffic, continual learning, and heterogeneous edge clients. \emph{Falcon}~\cite{yang2026falcon} targets federated incremental intrusion detection in heterogeneous consumer-centric IoT, and Carillo et al.~\cite{carillo2026federated} examine federated incremental network intrusion detection for emerging IoT threats. Related continual and drift-adaptive FL-IDS architectures include Fed-CLIDS~\cite{yang2025fedclids}, concept-matching federated continual learning~\cite{jiang2025concept}, adaptive federated DDoS continual learning~\cite{benameur2025fcl}, drift-adaptive IoT device management~\cite{zhou2024driftadaptfl}, XAI-FedIDS~\cite{alsamara2026xaifedids}, and FedTrident~\cite{singh2026fedtrident}. Simultaneous concept drift and Byzantine attacks in Industrial IoT have been studied via statistical drift checks and robust weighting~\cite{alhelou2026adaptive}, alongside Byzantine-resilient edge IDS evaluation on CICIoT2023 and Edge-IIoTset~\cite{nayak2026byzantine}. Calibration collapse and logit bias under non-IID, long-tailed federated IoT data have also been documented~\cite{wang2022logit,nwakanma2026calibration}.
+
+Methodologically, our client-side drift monitors build on the Population Stability Index (PSI)~\cite{yurdakul2020psi,alhelou2026adaptive} and the sequential Page-Hinkley test~\cite{page1954continuous,hinkley1971inference}, while continual adaptation draws on experience replay~\cite{parisi2019continual,rolnick2019replay}. Statistical inference uses step-down Holm-Bonferroni correction~\cite{holm1979simple} and exact Wilcoxon signed-rank tests~\cite{wilcoxon1945individual}, complementing matched-seed testing in recent FL-IDS work~\cite{nayak2026byzantine,alsamara2026xaifedids}. Finally, our Edge-IIoTset feature-schema audit operationalizes shortcut-learning, ML-security evaluation, and IDS dataset-troubleshooting concerns~\cite{geirhos2020shortcut,arp2022dos,engelen2021troubleshooting}. Unlike prior work claiming universal superiority across pooled datasets, we provide a pre-registered systems audit that isolates where closed-loop attribution succeeds, where it matches attribution-free trimmed-mean aggregation, and where local replay or split shortcuts fail.
+
+\section{System Model and Closed-Loop Protocol}
+
+\subsection{Distributed Topology, Model Footprint, and Local Preprocessing}
+We model a synchronous federated IDS comprising a central aggregation server and $K = 10$ simulated logical IoT gateways ($k \in \{0,\dots,9\}$) holding non-IID local traffic streams. All corpora share a compact multilayer perceptron backbone (\texttt{CompactMLP}): $\text{Linear}(d,64) \to \text{LayerNorm}(64) \to \text{GELU} \to \text{Dropout}(0.10) \to \text{Linear}(64,32) \to \text{LayerNorm}(32) \to \text{GELU} \to \text{Linear}(32,1)$. Per-round update payloads are 4,865 float32 parameters (19,460\,B) on CICIoT2023 ($d=39$), 3,585 parameters (14,340\,B) on Edge-IIoTset \texttt{Clean-19} ($d=19$), and 2,817 parameters (11,268\,B) on \texttt{TCP-7} ($d=7$).
+
+To avoid exchanging feature statistics across gateways, primary preprocessing applies zero-communication client-local signed logarithmic scaling (\texttt{fixed\_domain\_log1p}, $\varepsilon_{\mathrm{preprocess}} = 0.0$): non-finite values map via $\text{NaN}\to 0.0$ and $\pm\infty \to \pm c$, followed by $\operatorname{sign}(x)\ln(1+|x|)$ clipped to $[-20.0, 20.0]$ in \texttt{float32}. Sensitivity arms compare $[-10.0, 10.0]$ clipping on CICIoT2023 (pre-clipping 43.78\% of \texttt{Rate} values) and non-private train-only RobustScaler ($\text{clip}=20.0$, fitted strictly on $X_{\mathrm{train}}$).
+
+\subsection{Client-Side Drift Monitoring and Quorum Gating}
+In each closed-loop round $t \in \{1,\dots,10\}$ on CICIoT2023 (Fig.~\ref{fig:arch}, Algorithm~\ref{alg:closedloop}), gateways execute two local detectors before requesting federated adaptation:
+\begin{enumerate}
+  \item \textbf{Population Stability Index (PSI):} Client $k$ fits $n_{\mathrm{bins}} = 5$ empirical quantile bin edges strictly on its row-disjoint local validation reference split ($D_{\mathrm{val\_psi\_ref},k}$). With Laplace-smoothed bin probabilities $p_{j,b} = ((c_{j,b}/N)+\epsilon)/\sum_{b'}((c_{j,b'}/N)+\epsilon)$ ($\epsilon = 10^{-6}$), client $k$ computes
+  \begin{equation}
+    \begin{aligned}
+      \mathrm{PSI}_j &= \sum_{b}\!\left(p_{j,b}^{\mathrm{curr}} - p_{j,b}^{\mathrm{ref}}\right)\ln\!\frac{p_{j,b}^{\mathrm{curr}}}{p_{j,b}^{\mathrm{ref}}},\\
+      \mathrm{PSI}_{t,k} &= \max_j \mathrm{PSI}_j,
+    \end{aligned}
+  \end{equation}
+  flagging covariate shift when $\mathrm{PSI}_{t,k} \ge 0.25$.
+  \item \textbf{Page-Hinkley Change Detector:} On its pre-adaptation unweighted binary cross-entropy (BCE) stream $x_n = \mathcal{L}_{\mathrm{BCE}}(M_{t-1}; S_{t,k})$, client $k$ updates ($\delta = 0.005$, $\lambda = 0.10$, $\text{min\_samples} = 3$):
+  \begin{equation}
+    \begin{aligned}
+      \bar{x}_n &= \bar{x}_{n-1} + (x_n - \bar{x}_{n-1})/n,\\
+      U_n &= U_{n-1} + (x_n - \bar{x}_n - \delta),\; m_n = \min(m_{n-1}, U_n),
+    \end{aligned}
+  \end{equation}
+  triggering $\mathrm{PH}_{t,k} = \mathbb{I}[n \ge 3 \land (U_n - m_n) > 0.10]$.
+\end{enumerate}
+
+Client $k$ submits a 1-bit drift vote $v_{t,k}^{\mathrm{drift}} = (\mathrm{PSI}_{t,k} \ge 0.25) \lor \mathrm{PH}_{t,k}$. Let $\mathcal{A}_t^{\mathrm{cand}} = \{k : v_{t,k}^{\mathrm{drift}} = 1\}$. If $|\mathcal{A}_t^{\mathrm{cand}}| < q_{\min} = 3$ (\textbf{Phase 3 quorum check}), zero clients train (0 gradient steps, 0\,B uplink/downlink model payload, $M_t = M_{t-1}$).
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig1_closed_loop_architecture.pdf}
+  \caption{Six-phase closed-loop federated adaptation and attribution round on CICIoT2023 ($K=10$, rounds R1--R3 clean, R4--R10 active).}
+  \label{fig:arch}
+\end{figure}
+
+\begin{protocol}[!t]
+\centering
+\scriptsize
+\begin{tabular}{@{}p{0.97\columnwidth}@{}}
+\toprule
+\textbf{Algorithm 1:} Synchronous Closed-Loop Round ($t = 1,\dots,10$) \\
+\midrule
+\textbf{Input:} Global model $M_{t-1}$, gateways $k \in \{0,\dots,9\}$, probe $D_{\mathrm{val\_probe}}$, $q_{\min}=3$. \\
+1.\ \textit{[Evaluation-Only, Phase 1]} Evaluate $M_{t-1}$ on unmodified benign streams $S_{t,k}$; log fleet F1@0.50 (averaged over R5--R10) and per-client pre-BCE. \\
+2.\ \textit{[Client Protocol, Phase 2]} Each gateway $k$ computes $\mathrm{PSI}_{t,k}$ (Eq.~1) and $\mathrm{PH}_{t,k}$ (Eq.~2), and sends 1-bit vote $v_{t,k}^{\mathrm{drift}} = (\mathrm{PSI}_{t,k}\ge 0.25)\lor \mathrm{PH}_{t,k}$. \\
+3.\ \textit{[Server Protocol, Phase 3]} Form $\mathcal{A}_t^{\mathrm{cand}} = \{k : v_{t,k}^{\mathrm{drift}}=1\}$. If $|\mathcal{A}_t^{\mathrm{cand}}| < q_{\min}$: set $M_t \leftarrow M_{t-1}$ (0 steps, 0\,B payload) and \textbf{continue}. \\
+4.\ \textit{[Client Protocol, Phase 4]} Each $k \in \mathcal{A}_t^{\mathrm{cand}}$ runs 8 local AdamW steps (batch 64: prop.\ 32/32 replay, 16/16 MinAware, or 64/0 Fine-Tune) and uploads $\Delta_{t,k}$ (19,460\,B on CICIoT2023). \\
+5.\ \textit{[Server Protocol, Phase 5]} Over $C_t = \mathcal{A}_t^{\mathrm{cand}}$, compute $(r, c, v, g, e, \mathrm{strikes})$ via Eqs.~3--5 against $D_{\mathrm{val\_probe}}$; assign 4-tier weights $w_{t,k}^{\mathrm{attr}} \in \{0, 0.10, 0.35, 1.00\}$. If $|\{k : w_{t,k}^{\mathrm{attr}}=1.00\}| < q_{\min}$: veto ($M_t \leftarrow M_{t-1}$, 0\,B downlink). Else: aggregate kept updates via $0.5\cdot\text{WeightedFedAvg} + 0.5\cdot\text{TrimmedMean}(0.15)$ ($|\text{kept}|\ge 5$, else WeightedFedAvg) to form $M_t$. \\
+6.\ \textit{[Protocol Commit, Phase 6]} Broadcast $M_t$; reset $\mathrm{PH}_k$ strictly for Accept clients. \\
+7.\ \textit{[Evaluation-Only, Post-R10]} Compute Forgetting $\Delta_{\mathrm{forget}}$ (Eq.~6) on untouched $D_{\mathrm{prior\_audit}}$ and secondary metrics on untouched $X_{\mathrm{test}}$. \\
+\bottomrule
+\end{tabular}
+\caption{Implemented synchronous six-phase closed-loop federated protocol, explicitly distinguishing algorithmic protocol actions from evaluation-only measurement steps.}
+\label{alg:closedloop}
+\end{protocol}
+
+\subsection{Local Continual Adaptation and Minority-Aware Variant}
+When $|\mathcal{A}_t^{\mathrm{cand}}| \ge 3$ (\textbf{Phase 4}), candidate clients run $N_{\mathrm{adapt}} = 8$ local AdamW steps ($\mathrm{lr}=2\times 10^{-3}$, weight decay $10^{-4}$, gradient clip $5.0$, batch size 64, 512 sample presentations/client-round) using per-client clamped inverse-prior positive weights $\mathrm{clean\_pw}_k = \min(10.0, \max(0.1, n_{\mathrm{neg}}/n_{\mathrm{pos}}))$ (clamped at 0.10 under 42:1 attack prevalence). The primary system (\texttt{Full-System}) mixes 32 current samples with 32 proportionally sampled rows from a frozen local reservoir $B_k$ ($\mathrm{cap}=500$), whereas compute-matched \texttt{Fine-Tune} uses 64 current / 0 replay samples. To test minority preservation under 42.24:1 benign scarcity, the \textbf{Minority-Aware Replay} treatment builds $B_k$ without replacement (up to $\le 250$ unique minority rows, remainder majority up to 500) and draws fixed 16/16 class-balanced shuffled-cycle replay half-batches (allowing within-step wrap-around when $1 \le |B_{k,c}| < 16$) while holding $\mathrm{clean\_pw}_k$ unchanged for single-factor attribution.
+
+\subsection{Server-Side Drift-Aware Attribution and Four-Tier Aggregation}
+When $|\mathcal{A}_t^{\mathrm{cand}}| \ge 3$, the server invokes the role-isolated attribution module (\textbf{Phase 5}) strictly over the active candidate cohort $C_t = \mathcal{A}_t^{\mathrm{cand}}$ using a disjoint clean validation probe $D_{\mathrm{val\_probe}}$ (1,200 stratified rows). For each $k \in C_t$ with submitted update $\Delta_{t,k} \in \mathbb{R}^P$:
+\begin{enumerate}
+  \item \textbf{Cohort Geometry \& Probe Signals:} Compute coordinate median $\tilde{\Delta}_t = \operatorname{coord\_median}_{j \in C_t}(\Delta_{t,j})$, relative norm $r_{t,k} = \|\Delta_{t,k}\|_2 / \max(\|\tilde{\Delta}_t\|_2, 10^{-9})$, cosine alignment $c_{t,k} = \langle \Delta_{t,k}, \tilde{\Delta}_t \rangle / (\max(\|\Delta_{t,k}\|_2, 10^{-9})\max(\|\tilde{\Delta}_t\|_2, 10^{-9}))$, drift indicator $I_{t,k} = \mathbb{I}[\mathrm{PSI}_{t,k} \ge 0.25]$, and probe loss delta $\Delta\ell_{t,k}^{\mathrm{val}} = \mathcal{L}_{\mathrm{BCE}}(M_{t-1}+\Delta_{t,k}; D_{\mathrm{val\_probe}}) - \mathcal{L}_{\mathrm{BCE}}(M_{t-1}; D_{\mathrm{val\_probe}})$ with cohort median $m_t = \operatorname{median}_{j \in C_t}(\Delta\ell_{t,j}^{\mathrm{val}})$.
+  \item \textbf{Drift-Stratified Probe $z$-Score:} Stratify the reference median by $I_{t,k}$ whenever at least two cohort peers share the same drift state:
+  \begin{equation}
+    v_{t,k} = \max\!\left(0,\, \frac{\Delta\ell_{t,k}^{\mathrm{val}} - m^{\mathrm{ref}}_{t,k}}{\max(\operatorname{med}_{j \in C_t} |\Delta\ell_{t,j}^{\mathrm{val}} - m_t|,\, 0.015)}\right),
+  \end{equation}
+  where $m^{\mathrm{ref}}_{t,k} = \operatorname{med}_{j \in C_t: I_{t,j}=I_{t,k}}(\Delta\ell_{t,j}^{\mathrm{val}})$ if $|\{j \in C_t : I_{t,j} = I_{t,k}\}| \ge 2$, else $m_t$.
+  \item \textbf{Geometry Risk \& Alignment Dampening:} For finite updates,
+  \begin{equation}
+    \begin{aligned}
+      g_{t,k} &= \mathbb{I}[c_{t,k} < 0]\min(3.0, 3.0|c_{t,k}|)\\
+              &\quad + \mathbb{I}[r_{t,k} > 2.5]\min(3.0, 0.8(r_{t,k} - 2.5)),
+    \end{aligned}
+  \end{equation}
+  (and $g_{t,k} = 6.0$ if non-finite). If $I_{t,k}=1 \land c_{t,k} \ge 0.15 \land r_{t,k} < 3.0$, benign-aligned drifted updates are dampened via $g_{t,k} \leftarrow 0.25\,g_{t,k}$ and $v_{t,k} \leftarrow 0.40\,v_{t,k}$.
+  \item \textbf{Persistent Exponential Moving Average (EMA), Catastrophic Check \& Strikes:} Client $k$'s EMA initializes on $k$'s first attributed round and remains unchanged when $k \notin C_t$:
+  \begin{equation}
+    \begin{aligned}
+      s^{\mathrm{inst}}_{t,k} &= 0.55\,g_{t,k} + 0.45\min(3.5, v_{t,k}),\\
+      e_{t,k} &= 0.60\,e_{\mathrm{prev},k} + 0.40\,s^{\mathrm{inst}}_{t,k},
+    \end{aligned}
+  \end{equation}
+  with $e_{t,k} = s^{\mathrm{inst}}_{t,k}$ on $k$'s first attributed round, catastrophic check $\mathrm{cat}_{t,k} = \mathbb{I}[\neg\mathrm{all\_finite}(\Delta_{t,k}) \lor r_{t,k} \ge 5.0 \lor (c_{t,k} \le -0.35 \land r_{t,k} \ge 2.0)]$, and strike counter $\mathrm{strikes}_{t,k} = \mathrm{strikes}_{\mathrm{prev},k} + 1$ if $\mathrm{cat}_{t,k} \lor e_{t,k} \ge 1.65$, else $\max(0, \mathrm{strikes}_{\mathrm{prev},k} - 1)$.
+  \item \textbf{Four-Tier Response, Veto \& Hybrid Aggregation:} Thresholds $(0.75, 1.15, 1.65)$ assign $w_{t,k}^{\mathrm{attr}}$: \texttt{Quarantine} (0.00) if $\mathrm{cat}_{t,k} \lor \mathrm{strikes}_{t,k} \ge 2$; else \texttt{Hold} (0.10) if $e_{t,k} \ge 1.15$; else \texttt{Downweight} (0.35) if $e_{t,k} \ge 0.75$; else \texttt{Accept} (1.00). If $|\mathcal{A}_t^{\mathrm{acc}}| < 3$, a \textbf{fail-closed quorum veto} holds $M_t = M_{t-1}$ (0\,B downlink). Otherwise, kept updates ($w_{t,k}^{\mathrm{attr}} > 0$) are weighted by $w_k^{\mathrm{eff}} = w_{t,k}^{\mathrm{attr}} \cdot |S_{t,k}|$ and aggregated via $0.5\cdot\text{WeightedFedAvg} + 0.5\cdot\text{TrimmedMean}(0.15)$ when $|\text{kept}| \ge 5$ (else WeightedFedAvg). On committed rounds (\textbf{Phase 6}), $M_t$ is broadcast and Page-Hinkley resets strictly for accepted clients.
+\end{enumerate}
+
+\section{Pre-Registered Experimental Methodology}
+
+\subsection{Corpora and Leakage-Free Split Designs}
+All splits are deterministic and verified leak-free (Table~\ref{tab:corpora}):
+\begin{itemize}
+  \item \textbf{CICIoT2023:} Across 63 CSV shards (45,019,234 valid rows; 9 malformed skipped), uniform global striding ($\text{stride}=200$) yields 225,097 rows across 39 float64 features. Grouping by BLAKE2b-128 feature hashes drops 3 binary-conflict groups (12 rows), retaining 225,085 binary rows (189,779 groups; 5,206 Benign / 219,879 Attack; 42.24:1) split 70/15/15 (157,559 / 33,763 / 33,763) with \textbf{0 cross-split hash overlap}. Per seed, \texttt{Train} splits 85/15 into $D_{\mathrm{fl\_train}}$ (133,925) and $D_{\mathrm{prior\_audit}}$ (23,634), and \texttt{Val} partitions into $D_{\mathrm{val\_cal}}$ (5,065), $D_{\mathrm{val\_psi\_ref}}$ (5,064), $D_{\mathrm{val\_probe}}$ (1,200), and 10 round streams $S_1\dots S_{10}$ ($\approx 1,857$ rows/round); $X_{\mathrm{test}}$ (33,763) remains 100\% untouched.
+  \item \textbf{Edge-IIoTset:} From 24 raw CSVs, 19 integrity-verified files (8 Normal, 11 Attack) are retained (4 corrupted CSVs and all-zero ICMP flood excluded) under \texttt{Clean-19} ($d=19$, ARP/HTTP/TCP/MQTT) and \texttt{TCP-7} ($d=7$, transport-only). Two separated splits are tested (Fig.~\ref{fig:splits}): \textbf{Design B} (capture-order 70/15/15 per file with 2\% internal buffers guarded by live $\text{buf} \ge \text{max\_inv} + 1$ on 19/19 files, min margin +19 rows; 346,450 capped rows) and \textbf{Design A} (whole-file disjoint 9/5/5 split; 346,926 rows, placing HTTP flood in \texttt{Val} and 5 unseen files in \texttt{Test}).
+\end{itemize}
+
+\begin{table}[!t]
+\centering
+\caption{Corpus, Feature-Schema, and Leakage-Free Split Configurations}
+\label{tab:corpora}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Corpus} & \textbf{Mode \& Split} & \textbf{Train / Val / Test} & \textbf{Guard \& Ratio} \\
+\midrule
+CICIoT2023 & Closed-loop; hash-grp & 157,559 / 33,763 / 33,763 & 42.24:1; 0 hash ovlp \\
+Edge Des.\ B & Static; 2\% buf capture & 242,514 / 51,967 / 51,969 & 1.37:1; 19/19 inv.\ ok \\
+Edge Des.\ A & Static; whole-file 9/5/5 & 175,000 / 95,000 / 76,926 & 1.86:1; 0 file ovlp \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig2_edge_split_designs.pdf}
+  \caption{Edge-IIoTset Design B capture-order buffered split versus Design A whole-file disjoint holdout (which assigns \texttt{DDoS\_HTTP\_Flood} to \texttt{Val}).}
+  \label{fig:splits}
+\end{figure}
+
+\subsection{Scenarios, Primary Metrics, Seeds, and Statistical Plan}
+All experiments use ten fixed matched seeds: $\mathrm{SEEDS}_{10} = (42, 101, 202, 303, 404, 505, 606, 707, 808, 909)$ ($n=10$, $df=9$, exact two-sided Wilcoxon floor $p_{\min}=0.001953$). Base federated training (\texttt{Base-FL}) runs 10 rounds of $\mathrm{Dir}(0.5)$ non-IID FedAvg (2 local epochs, batch size 1024, AdamW $\mathrm{lr}=5\times 10^{-3}$). On CICIoT2023, closed-loop trajectories run R1--R3 clean and R4--R10 active across four scenarios: \textbf{S0} (stationary control), \textbf{S1} (synthetic covariate shift $+1.5+\mathcal{N}(0,0.1^2)$ on verified features \texttt{[Rate, Tot sum, Max]} for $k\in\{2..9\}$), \textbf{S2} (S1 + 40\% label-flip on $k\in\{0,1\}$), and \textbf{S5} (S1 + $-8.0\times$ scaled sign-flip on $k\in\{0,1\}$). Because Edge-IIoTset failed its pre-registered PSI drift-detectability precheck (0.00\% fleet recall on \texttt{tcp.len}-only shift), Edge-IIoTset is evaluated strictly under static \texttt{Base-FL}. Across 17 configurations (11 CICIoT2023 + 6 Edge-IIoTset), the confirmatory suite comprises \textbf{380 disjoint confirmatory runs} (320 CICIoT2023 + 60 Edge-IIoTset) plus 30 reusable shared CICIoT2023 $M_0$ checkpoints (410 total jobs; 2 determinism-pilot runs strictly excluded).
+
+Three pre-registered primary metrics govern confirmatory testing: (1) \textbf{CICIoT2023 utility (\texttt{F1@0.50})}, defined as mean pre-adaptation fixed-0.50 Macro-F1 across active rounds R5--R10 (higher favorable, $>0$); (2) \textbf{CICIoT2023 prior-audit forgetting}, defined as
+\begin{equation}
+  \Delta_{\mathrm{forget}} = \mathcal{L}_{\mathrm{BCE}}(M_{10}; D_{\mathrm{prior\_audit}}) - \mathcal{L}_{\mathrm{BCE}}(M_0; D_{\mathrm{prior\_audit}})
+\end{equation}
+(lower favorable, $<0$); and (3) \textbf{Edge-IIoTset static utility}, defined as fixed-0.50 Macro-F1 of $M_0$ on untouched $X_{\mathrm{test}}$ (higher favorable, $>0$). Secondary operational telemetry logged outside primary inference includes validation-calibrated Macro-F1 ($\mathrm{F1@\tau_{val}}$), binary positive-class ECE, BEWR (fraction of honest client weight retained), Benign False-Quarantine Rate (BFQR, fraction of honest client-rounds quarantined), and Malicious Weight Acceptance Rate (MAR, fraction of adversarial weight accepted).
+
+Twenty primary hypotheses across 8 strictly corpus-separated families (H1--H8) are tested via matched-seed paired Student-$t$ tests ($n=10, df=9$), companion exact two-sided Wilcoxon signed-rank tests~\cite{wilcoxon1945individual}, and within-family step-down Holm-Bonferroni adjustment~\cite{holm1979simple} ($\alpha=0.05$). Reported 95\% CIs are unadjusted nominal per-test intervals; confirmatory significance requires $p_{\mathrm{Holm}} < 0.05$, yielding four non-interchangeable tiers: \textbf{Favorable}, \textbf{Adverse}, \textbf{Exploratory Raw-Only} ($p<0.05$ with $p_{\mathrm{Holm}}\ge 0.05$), and \textbf{NS} ($p\ge 0.05$). Attribution-free \texttt{TrimmedMean(0.20)}~\cite{yin2018byzantine} and \texttt{Binary-Tier} (removing intermediate Downweight/Hold tiers) are pre-registered strictly as exploratory ablations outside primary Holm inference.
+
+\section{Confirmatory and Diagnostic Results}
+
+\subsection{Master Holm-Bonferroni Outcome Accounting}
+Table~\ref{tab:holm} and Fig.~\ref{fig:forest} present all 20 primary tests: \textbf{3 favorable}, \textbf{7 adverse}, \textbf{1 exploratory raw-only adverse}, and \textbf{9 non-significant}. Exact Wilcoxon tests corroborate every Holm-confirmed verdict ($p_{\mathrm{Wilc}} \le 0.01367$ across all 10 confirmed results).
+
+\begin{table*}[!t]
+\centering
+\caption{Master Confirmatory Holm-Bonferroni Results Across All 20 Pre-Registered Primary Tests ($n=10, df=9$)}
+\label{tab:holm}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllllrrrrrl@{}}
+\toprule
+\textbf{Corpus} & \textbf{Fam.} & \textbf{Scen.} & \textbf{Treatment vs.\ Baseline} & \textbf{Metric} & \textbf{Treat Mean$\pm$SD} & \textbf{Base Mean$\pm$SD} & \textbf{Mean Diff (95\% CI)} & \textbf{$d_z$} & \textbf{Raw $p$ ($p_{\mathrm{Wilc}}$)} & \textbf{$p_{\mathrm{Holm}}$} & \textbf{Tier} \\
+\midrule
+CIC & H1 & S1 & Full vs.\ Static & F1@0.50 & $0.8032\pm0.0386$ & $0.7673\pm0.1035$ & $+0.0358$ ($[-0.0136, +0.0853]$) & $+0.518$ & $0.1358$ ($0.4316$) & $0.4073$ & NS \\
+CIC & H1 & S2 & Full vs.\ Static & F1@0.50 & $0.7969\pm0.0260$ & $0.7667\pm0.1042$ & $+0.0303$ ($[-0.0287, +0.0893]$) & $+0.367$ & $0.2757$ ($1.0000$) & $0.4073$ & NS \\
+CIC & H1 & S5 & Full vs.\ Static & F1@0.50 & $0.8040\pm0.0346$ & $0.7672\pm0.1042$ & $+0.0368$ ($[-0.0161, +0.0897]$) & $+0.497$ & $0.1503$ ($0.6953$) & $0.4073$ & NS \\
+CIC & H2 & S2 & Full vs.\ Unprot-Replay & F1@0.50 & $0.7969\pm0.0260$ & $0.7970\pm0.0248$ & $-0.0001$ ($[-0.0031, +0.0029]$) & $-0.030$ & $0.9263$ ($0.9219$) & $0.9263$ & NS \\
+CIC & H2 & S5 & Full vs.\ Unprot-Replay & F1@0.50 & $0.8040\pm0.0346$ & $0.5911\pm0.1073$ & $\mathbf{+0.2129}$ ($[+0.1400, +0.2857]$) & $\mathbf{+2.090}$ & $9.82\mathrm{e}{-5}$ ($0.00391$) & $\mathbf{0.000196}$ & \textbf{FAVORABLE} \\
+CIC & H3 & S1 & Full vs.\ Fine-Tune & Forget & $-0.0162\pm0.0941$ & $-0.0191\pm0.0916$ & $+0.0029$ ($[-0.0013, +0.0070]$) & $+0.494$ & $0.1526$ ($0.2754$) & $0.2872$ & NS \\
+CIC & H3 & S2 & Full vs.\ Fine-Tune & Forget & $-0.0143\pm0.0910$ & $-0.0173\pm0.0868$ & $+0.0030$ ($[-0.0012, +0.0073]$) & $+0.507$ & $0.1436$ ($0.1602$) & $0.2872$ & NS \\
+CIC & H3 & S5 & Full vs.\ Fine-Tune & Forget & $-0.0142\pm0.0915$ & $-0.0196\pm0.0926$ & $+0.0054$ ($[+0.0007, +0.0102]$) & $+0.819$ & $0.0292$ ($0.0371$) & $0.0876$ & EXPLOR.\ (adv.) \\
+CIC & H4 & S1 & MinAware vs.\ Full & F1@0.50 & $0.7844\pm0.0329$ & $0.8032\pm0.0386$ & $\mathbf{-0.0188}$ ($[-0.0245, -0.0131]$) & $\mathbf{-2.372}$ & $3.70\mathrm{e}{-5}$ ($0.00195$) & $\mathbf{6.56\mathrm{e}{-5}}$ & \textbf{ADVERSE} \\
+CIC & H4 & S2 & MinAware vs.\ Full & F1@0.50 & $0.7741\pm0.0340$ & $0.7969\pm0.0260$ & $\mathbf{-0.0228}$ ($[-0.0296, -0.0160]$) & $\mathbf{-2.408}$ & $3.28\mathrm{e}{-5}$ ($0.00195$) & $\mathbf{6.56\mathrm{e}{-5}}$ & \textbf{ADVERSE} \\
+CIC & H4 & S5 & MinAware vs.\ Full & F1@0.50 & $0.7849\pm0.0316$ & $0.8040\pm0.0346$ & $\mathbf{-0.0191}$ ($[-0.0237, -0.0145]$) & $\mathbf{-2.966}$ & $6.08\mathrm{e}{-6}$ ($0.00195$) & $\mathbf{1.82\mathrm{e}{-5}}$ & \textbf{ADVERSE} \\
+CIC & H5 & S1 & MinAware vs.\ Full & Forget & $+0.0283\pm0.0980$ & $-0.0162\pm0.0941$ & $\mathbf{+0.0446}$ ($[+0.0405, +0.0486]$) & $\mathbf{+7.817}$ & ${<}1\mathrm{e}{-8}$ ($0.00195$) & $\mathbf{{<}1\mathrm{e}{-8}}$ & \textbf{ADVERSE} \\
+CIC & H5 & S2 & MinAware vs.\ Full & Forget & $+0.0316\pm0.0919$ & $-0.0143\pm0.0910$ & $\mathbf{+0.0459}$ ($[+0.0421, +0.0497]$) & $\mathbf{+8.564}$ & ${<}1\mathrm{e}{-8}$ ($0.00195$) & $\mathbf{{<}1\mathrm{e}{-8}}$ & \textbf{ADVERSE} \\
+CIC & H5 & S5 & MinAware vs.\ Full & Forget & $+0.0272\pm0.0981$ & $-0.0142\pm0.0915$ & $\mathbf{+0.0413}$ ($[+0.0354, +0.0472]$) & $\mathbf{+5.038}$ & $7.0\mathrm{e}{-8}$ ($0.00195$) & $\mathbf{7.0\mathrm{e}{-8}}$ & \textbf{ADVERSE} \\
+CIC & H6 & S1 & log1p20 vs.\ clip10 & F1@0.50 & $0.8032\pm0.0386$ & $0.8000\pm0.0412$ & $\mathbf{+0.0031}$ ($[+0.0006, +0.0056]$) & $\mathbf{+0.902}$ & $0.0190$ ($0.00977$) & $\mathbf{0.0380}$ & \textbf{FAVORABLE} \\
+CIC & H6 & S1 & log1p20 vs.\ Robust & F1@0.50 & $0.8032\pm0.0386$ & $0.8135\pm0.0266$ & $\mathbf{-0.0103}$ ($[-0.0205, -0.0001]$) & $\mathbf{-0.725}$ & $0.0475$ ($0.01367$) & $\mathbf{0.0475}$ & \textbf{ADVERSE} \\
+Edge-B & H7 & stat. & Clean-19 vs.\ TCP-7 & Test F1 & $0.7741\pm0.0016$ & $0.7634\pm0.0020$ & $\mathbf{+0.0107}$ ($[+0.0096, +0.0117]$) & $\mathbf{+7.506}$ & ${<}1\mathrm{e}{-8}$ ($0.00195$) & $\mathbf{{<}1\mathrm{e}{-8}}$ & \textbf{FAVORABLE} \\
+Edge-B & H7 & stat. & log1p20 vs.\ Robust & Test F1 & $0.7741\pm0.0016$ & $0.7744\pm0.0018$ & $-0.0004$ ($[-0.0012, +0.0005]$) & $-0.316$ & $0.3434$ ($1.0000$) & $0.3434$ & NS \\
+Edge-A & H8 & stat. & Clean-19 vs.\ TCP-7 & Test F1 & $0.7056\pm0.0059$ & $0.7065\pm0.0058$ & $-0.0009$ ($[-0.0035, +0.0016]$) & $-0.255$ & $0.4407$ ($0.0840$) & $0.6869$ & NS \\
+Edge-A & H8 & stat. & log1p20 vs.\ Robust & Test F1 & $0.7056\pm0.0059$ & $0.7067\pm0.0058$ & $-0.0011$ ($[-0.0037, +0.0014]$) & $-0.316$ & $0.3434$ ($1.0000$) & $0.6869$ & NS \\
+\bottomrule
+\end{tabular}}
+\\[2pt]
+{\scriptsize Note: SD = standard deviation; 95\% CIs are unadjusted nominal intervals; ${<}1\mathrm{e}{-8}$ reflects reporting-floor rounding; $p_{\mathrm{Wilc}}=1.0000$ in H7/H8 scaler rows reflects 9/10 zero-difference ties.}
+\end{table*}
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig3_holm_forest_plot.pdf}
+  \caption{Forest plot of all 20 pre-registered primary Holm-Bonferroni mean differences and nominal 95\% CIs across eight corpus-separated families H1--H8 ($n=10$).}
+  \label{fig:forest}
+\end{figure}
+
+\subsection{Favorable, Adverse, Exploratory, and Systems Telemetry Findings}
+\textbf{Byzantine Sign-Flip Defense, Stationary Savings, and Exploratory TrimmedMean Near-Parity:} On CICIoT2023 S5, \texttt{Full-System} outperformed unprotected continual replay by $+0.2129$ Macro-F1 ($0.8040\pm0.0346$ vs.\ $0.5911\pm0.1073$, $p_{\mathrm{Holm}}=0.000196$, 100.0\% malicious recall, $\mathrm{MAR}=0.0000$, $\mathrm{BEWR}=0.9860$, $\mathrm{BFQR}=0.0036$, 0 vetoes; Table~\ref{tab:telemetry}). Under stationary S0, quorum gating achieved 100.0\% compute/downlink savings (0 false alarms), and all four S1 attributed configurations passed benign-drift safety ($\mathrm{BEWR}=0.9725\text{--}0.9905$, $\mathrm{BFQR}\le 0.0035$, 0 vetoes). Critically, exploratory ablations \texttt{TrimmedMean(0.20)} (S5 $\mathrm{F1@0.50} = 0.7996\pm0.0401$) and \texttt{Binary-Tier} ($0.8040\pm0.0331$) achieved similar descriptive S5 utility. Because these configurations lie outside primary Holm inference, these observations \emph{do not} prove superiority or equivalence between closed-loop attribution and attribution-free \texttt{TrimmedMean(0.20)}; confirmatory defense is established specifically against unprotected replay.
+
+\textbf{Honest Falsification of Uncoupled Minority-Aware Replay (6/6 Adverse):} Relative to proportional replay, 16/16 minority-aware replay degraded fixed-0.50 Macro-F1 across S1/S2/S5 ($-0.0188$, $-0.0228$, $-0.0191$, all $p_{\mathrm{Holm}}\le 6.56\times 10^{-5}$), worsened prior-audit forgetting ($+0.0446$, $+0.0459$, $+0.0413$, all $p_{\mathrm{Holm}}\le 7.0\times 10^{-8}$), and elevated $X_{\mathrm{test}}$ ECE from $0.0204\text{--}0.0243$ to $0.0306\text{--}0.0373$ (Fig.~\ref{fig:minaware_edge}a).
+
+\textbf{Preprocessing \& Edge-IIoTset Protocol-Shortcut Audit:} On CICIoT2023 S1, $[-20,20]$ clipping outperformed $[-10,10]$ ($+0.0031$, $p_{\mathrm{Holm}}=0.0380$) while trailing train-only RobustScaler ($-0.0103$, $p_{\mathrm{Holm}}=0.0475$). On Edge-IIoTset Design B, \texttt{Clean-19} exceeded \texttt{TCP-7} by $+0.0107$ ($p_{\mathrm{Holm}}<10^{-8}$) with a $-0.1936$ \texttt{DDoS\_HTTP\_Flood} recall drop ($0.5836\to 0.3900$; Fig.~\ref{fig:minaware_edge}b, Table~\ref{tab:telemetry}), whereas Design A showed no confirmed advantage ($-0.0009$, NS).
+
+\textbf{Non-Confirmed Hypotheses (1 Exploratory, 9 NS):} H1 recovery over static ($+0.0303$ to $+0.0368$, $p_{\mathrm{Holm}}=0.4073$, high static standard deviation $\mathrm{SD}=0.104$), H2 label-flip defense ($-0.0001$, $p_{\mathrm{Holm}}=0.9263$, 3.57\% malicious recall, $\mathrm{MAR}=0.7671$), H3 forgetting advantage (S1/S2 NS; S5 $+0.0054$, raw $p=0.0292$, $p_{\mathrm{Holm}}=0.0876$, exploratory raw-only adverse), and Edge scaler contrasts (NS) were not confirmed.
+
+\begin{table*}[!t]
+\centering
+\caption{Selected Aggregate Descriptive Telemetry on CICIoT2023 and Edge-IIoTset ($n=10$)}
+\label{tab:telemetry}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+\textbf{Corpus / Scen.} & \textbf{Configuration} & \textbf{Primary F1@0.50} & \textbf{Sec.\ F1@$\tau_{\mathrm{val}}$} & \textbf{Forgetting $\Delta$} & \textbf{Test ECE} & \textbf{Key Systems / Per-File Telemetry} \\
+\midrule
+CIC S0 & All log1p20 & $0.7855\pm0.1033$ & $0.7491\pm0.2553$ & $+0.0000$ & $0.0132$ & Savings $1.0000\pm0.0000$ (0 false alarms, 0\,B downlink) \\
+CIC S1 & Full (log1p20) & $0.8032\pm0.0386$ & $0.7400\pm0.2523$ & $-0.0162\pm0.0941$ & $0.0204$ & $\mathrm{BEWR}=0.9774$, $\mathrm{BFQR}=0.0017$, 0 vetoes \\
+CIC S1 & MinAware (log1p20) & $0.7844\pm0.0329$ & $0.7194\pm0.2450$ & $+0.0283\pm0.0980$ & $0.0310$ & $\mathrm{BEWR}=0.9905$, $\mathrm{BFQR}=0.0000$, pools$<16\in\{0..3\}$ \\
+CIC S2 & Full (log1p20) & $0.7969\pm0.0260$ & $0.7342\pm0.2503$ & $-0.0143\pm0.0910$ & $0.0243$ & $\mathrm{MAR}=0.7671$, mal\_recall $=0.0357$, $\mathrm{BEWR}=0.9847$ \\
+CIC S5 & Unprot-Replay & $0.5911\pm0.1073$ & $0.5080\pm0.1872$ & $+0.2187\pm0.2261$ & $0.0649$ & $\mathrm{MAR}=1.0000$ (collapses under sign-flip) \\
+CIC S5 & Full (log1p20) & $0.8040\pm0.0346$ & $0.7409\pm0.2526$ & $-0.0142\pm0.0915$ & $0.0223$ & $\mathrm{MAR}=0.0000$, mal\_recall $=1.0000$, $\mathrm{BEWR}=0.9860$, $\mathrm{BFQR}=0.0036$ \\
+Edge-B & Clean-19 / TCP-7 & $0.7741$ / $0.7634$ & $0.7771$ / $0.7661$ & --- & $0.0314$ / $0.0355$ & \texttt{DDoS\_HTTP\_Flood} recall $0.5836\to 0.3900$ ($-0.1936$) \\
+Edge-A & Clean-19 / TCP-7 & $0.7056$ / $0.7065$ & $0.7074$ / $0.6919$ & --- & $0.0380$ / $0.0460$ & OS\_Fing $=0.8651$, Ransom $=0.5597$, XSS $=0.2814/0.2955$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[!t]
+  \centering
+  \begin{minipage}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig4_minaware_falsification.pdf}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig5_edge_protocol_shortcut.pdf}
+  \end{minipage}
+  \caption{(a) Honest falsification of uncoupled 16/16 minority-aware replay across S1, S2, and S5 (6/6 Holm-confirmatory adverse). (b) Edge-IIoTset \texttt{Clean-19} vs.\ \texttt{TCP-7} sensitivity and Design B \texttt{DDoS\_HTTP\_Flood} recall drop ($-0.1936$).}
+  \label{fig:minaware_edge}
+\end{figure*}
+
+\section{Discussion, Limitations, and Threats to Validity}
+
+\subsection{Distributed-Systems Lessons}
+\textbf{Operational Role of Closed-Loop Control vs.\ TrimmedMean:} Because exploratory \texttt{TrimmedMean(0.20)} (0.7996) nearly matches \texttt{Full-System} (0.8040) under S5 sign-flipping, the practical distributed-systems differentiation of drift-aware closed-loop control lies not in raw S5 Macro-F1 superiority over robust aggregators, but in \textbf{100.0\% stationary round suppression (0\,B downlink under S0)}, \textbf{explicit benign-drift protection ($\mathrm{BEWR}=0.973\text{--}0.991$)}, and \textbf{client-level attribution telemetry}.
+
+\textbf{Why Uncoupled Minority-Aware Replay Fails:} Combining 16/16 balanced replay with unchanged $\mathrm{clean\_pw}_k = 0.10$ induces an effective $\approx 3.5:1$ benign-over-attack batch weighting against CICIoT2023's 42.24:1 prior, shifting decision logits and elevating ECE ($0.0204\text{--}0.0243 \to 0.0306\text{--}0.0373$), consistent with federated logit-bias findings~\cite{wang2022logit,nwakanma2026calibration}. Only the uncoupled variant is falsified; a recoupled weighting variant remains untested.
+
+\textbf{Protocol-Shortcut Diagnosis and Benchmark Validity:} Edge-IIoTset Design B's $+0.0107$ gain and $-0.1936$ \texttt{DDoS\_HTTP\_Flood} recall drop confirm sensitivity to application-layer protocol fields~\cite{geirhos2020shortcut,arp2022dos}. However, because Design A assigns \texttt{DDoS\_HTTP\_Flood\_attack.csv} to \texttt{Val} rather than \texttt{Test} (Fig.~\ref{fig:splits}), Design A's non-significance ($-0.0009$) reflects test-file composition as well as potential non-transfer and cannot prove non-transfer.
+
+\subsection{Scope Boundaries and Explicit Non-Claims}
+All 380 runs are strictly \textbf{non-differentially private (Non-DP)} without Secure Aggregation, executed on $K=10$ simulated logical gateways on a desktop GPU (GTX 1650, 39.22\,min total, 67--84\,MiB video memory; not embedded IoT hardware). CICIoT2023 drift is controlled synthetic covariate shift (binary-only); Edge-IIoTset synthetic shift remains unresolved (static Base-FL only). Cross-dataset transfer is not tested. High static across-seed variance ($\mathrm{SD}=0.104$) limits $n=10$ power in H1; 40\% label-flipping on 2/10 clients did not collapse unprotected replay (S2), and frozen attribution exhibited 3.57\% label-flip recall ($\mathrm{MAR}=0.7671$). Aggregate-only reporting precludes per-seed decomposition of $\mathrm{F1@\tau_{val}}$ dispersion ($\mathrm{SD}=0.1872\text{--}0.2557$, Table~\ref{tab:telemetry}) or Design B 4-decimal $\mathrm{SD}=0.0000$ rounding. A pre-confirmatory binary positive-class ECE calibration bug was corrected and re-verified ($0.000\mathrm{e}{+00}$ bit-exact determinism diff, 13/13 unit tests) prior to confirmatory execution; primary metrics were unaffected. We explicitly do \emph{not} claim live deployment, hardware-in-the-loop feasibility, differential privacy, Secure Aggregation, cross-dataset transfer, natural drift adaptation, adaptive Byzantine resilience, or superiority of closed-loop attribution over \texttt{TrimmedMean}.
+
+\section{Reproducibility and Artifact Availability}
+
+Following a four-tier availability distinction, we separate publicly verifiable artifacts from restricted components:
+\begin{enumerate}
+  \item \textbf{Protocol Transparency (Available):} Frozen pre-registration protocols, exact mathematical specifications (role-isolated drift-aware attribution, PSI, Page-Hinkley, $\mathrm{SEEDS}_{10}$), and configuration definitions are archived (withheld as an identifying link during double-blind review; public link upon acceptance).
+  \item \textbf{Aggregate-Result Transparency (Available):} All 20 Holm statistical tables, aggregate telemetry, independent 7/7 post-confirmatory audit records (457/457 \texttt{.sha256} sidecars, 20/20 independent Holm recomputations $\le 5.0\times 10^{-7}$), and figure-generation scripts are archived.
+  \item \textbf{Core Library Implementation (Available):} Core framework modules (drift detectors, preprocessing, federated primitives, and synthetic unit tests) are maintained in the project codebase.
+  \item \textbf{External Runners \& Run-Level Artifacts (Restricted --- Pending Institutional/IP Review):} Public datasets (CICIoT2023, Edge-IIoTset) are available from their original authors~\cite{neto2023ciciot2023,ferrag2022edgeiiotset}. External batch-execution runners and restricted run-level outputs remain subject to institutional and IP review and are \emph{not} released with this submission. Accordingly, we claim \textbf{protocol and aggregate-evidence transparency}, not turnkey end-to-end computational reproducibility.
+\end{enumerate}
+
+\section{Conclusion}
+
+This pre-registered, independently audited, corpus-separated evaluation across CICIoT2023 and Edge-IIoTset (380 disjoint confirmatory runs, 20 primary Holm tests) yields a transparent empirical record: 3 confirmatory favorable, 7 confirmatory adverse, 1 exploratory raw-only adverse, and 9 non-significant outcomes. Closed-loop federated control confirms bounded sign-flip defense over unprotected continual replay ($+0.2129$ Macro-F1, $p_{\mathrm{Holm}}=0.000196$), 100.0\% stationary round suppression, and benign-drift safety while demonstrating exploratory near-parity with \texttt{TrimmedMean(0.20)}. Simultaneously, the study decisively falsifies uncoupled 16/16 minority-aware replay (6/6 adverse), quantifies zero-communication preprocessing trade-offs, and exposes capture-order HTTP/MQTT protocol sensitivity on Edge-IIoTset---illustrating the necessity of pre-registered systems auditing in federated IoT security.
+
+\section*{Use of AI Disclosure}
+
+During manuscript preparation and supporting workflow documentation, the authors used ChatGPT (OpenAI), Codex (OpenAI), and Gemini 4 Neon (Medium; as displayed in the author's model selector) (Google) for manuscript drafting and structural editing, protocol and audit documentation organization, bibliographic metadata checking, and supporting code and figure-script editing. For ChatGPT and Codex, exact historical model version identifiers were not retained in available project records and could not be independently verified. All scientific decisions, pre-registered experimental designs, deterministic execution on public benchmark corpora, data interpretation, and final verification of all numerical results (20 primary Holm-Bonferroni tests and 457 artifact checksums) remain the sole responsibility of the authors. AI tools were \emph{not} used to fabricate experimental data, statistical outcomes, or bibliographic references.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

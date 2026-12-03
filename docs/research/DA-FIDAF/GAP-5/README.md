@@ -6,6 +6,16 @@
 
 ---
 
+## Publication Status Notice
+
+This repository contains research protocols, aggregate experimental evidence, audit reports, and evolving manuscript drafts for the GAP-5 research study. Selected public-safe GAP-5 drafting, citation-verification, aggregate-visual, review, and revision artifacts have been published to this repository as documented in [`paper_drafting/GAP_5_PUBLICATION_MANIFEST_v0_1.md`](paper_drafting/GAP_5_PUBLICATION_MANIFEST_v0_1.md).
+
+- **Repository Publication vs. Academic Publication:** Archiving and publishing research artifacts in this repository is strictly for versioned research transparency and provenance; it does **not** constitute peer-reviewed academic publication, journal/conference acceptance, or a claim of submission readiness.
+- **Manuscript Status:** The GAP-5 manuscript (`v0.1`–`v0.3`) is an evolving work-in-progress under revision and has **not** yet been accepted or published by any conference or journal.
+- **Excluded Restricted Material:** Restricted experimental artifacts (including restricted run-level experimental outputs and raw research data) and implementation components subject to institutional review are not included in this repository.
+
+---
+
 ## Authoritative Deliverables
 
 | Document | Role | Verified Status & Exact `SHA-256` |

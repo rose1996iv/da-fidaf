@@ -19,6 +19,7 @@
 | **Experiment E5 (Cross-Dataset)** | **Not Executed (`HOLD`)** — blocked pending validated semantic feature and label ontology. |
 | **Privacy Guarantees** | Phase 3B (`490` runs) and Phase 3B.2 (`60` runs) executed **Non-DP baselines only** (`dp_enabled=False`, `secure_aggregation_active=False`). Do **not** claim formal deployment DP or Secure Aggregation guarantees. |
 | **Dataset & Client Boundaries** | ToN-IoT windows **W1** and **W3 overlap ($\text{W1} \subset \text{W3}$)** and are not independent datasets. `K=10` partitions are **simulated logical gateways**, not physical edge deployments. |
+| **GAP-5 Publication Status** | This repository contains research protocols, aggregate experimental evidence, audit reports, and evolving manuscript drafts (see [docs/research/DA-FIDAF/GAP-5/README.md](docs/research/DA-FIDAF/GAP-5/README.md)). Repository publication of GAP-5 artifacts does **not** indicate peer-reviewed conference or journal acceptance or publication; the manuscript remains under revision. Restricted experimental artifacts and implementation components subject to institutional review are not included. |
 
 ---
 

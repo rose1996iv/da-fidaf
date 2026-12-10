@@ -117,6 +117,8 @@ da-fidaf/
 
 Full inventory: [docs/repository/REPOSITORY_INVENTORY.md](docs/repository/REPOSITORY_INVENTORY.md)
 
+Research drafts and review history are indexed in the [GAP-5 manuscript archive](docs/research/DA-FIDAF/GAP-5/paper_drafting/README.md) and the [coursework manuscript archive](docs/research/DA-FIDAF/coursework_paper/README.md). The [documentation quality audit](docs/repository/COMPREHENSIVE_DOCUMENTATION_QUALITY_AUDIT.md) records the findings at the reviewed repository snapshot.
+
 ---
 
 ## 8. Dataset Sources and Provenance

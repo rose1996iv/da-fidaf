@@ -2,6 +2,12 @@
 
 All notable engineering and research milestones for **DA-FIDAF** are recorded in this file.
 
+## 2026-12-11 — Manuscript archives and documentation audit
+
+- Added the GAP-5 v0.4 draft and v0.5 figure sources, with Phase 9, 12, and 14 review and verification records. [GAP-5 manuscript archive](docs/research/DA-FIDAF/GAP-5/paper_drafting/README.md)
+- Added the coursework manuscript history from v0.1 through v0.5, including LaTeX sources, manuscript PDFs, evidence checks, and build instructions. [Coursework manuscript](docs/research/DA-FIDAF/coursework_paper/README.md)
+- Archived the documentation quality audit and its evidence index against the reviewed repository snapshot. [Documentation quality audit](docs/repository/COMPREHENSIVE_DOCUMENTATION_QUALITY_AUDIT.md)
+
 ## [Unreleased] — Local Private GitHub Preparation (`2026-11-24`)
 
 ### Added

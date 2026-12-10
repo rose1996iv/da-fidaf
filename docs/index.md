@@ -29,6 +29,8 @@
 
 ## Navigation Map
 
+- **Manuscripts:** [GAP-5 ICDCS drafts and review history](research/DA-FIDAF/GAP-5/paper_drafting/README.md) and [DA-FIDAF coursework paper](research/DA-FIDAF/coursework_paper/README.md).
+
 - **Research Framing:** [Research Overview](research/research_overview.md), [Problem Statement](research/problem_statement.md), [Objectives](research/research_objectives.md), [Questions](research/research_questions.md), [Scope & Limitations](research/scope_and_limitations.md).
 - **Architecture:** [System Architecture](architecture/system_architecture.md), [Local IDS](architecture/local_ids.md), [Attribution Engine](architecture/attribution_engine.md), [Risk-Aware Aggregation](architecture/risk_aware_aggregation.md), [Figure Catalog](architecture/figures/FIGURE_CATALOG.md).
 - **Datasets & Protocol:** [Dataset Inventory](datasets/dataset_inventory.md), [Data Governance](datasets/data_governance.md), [Experimental Protocol](experiments/experimental_protocol.md).

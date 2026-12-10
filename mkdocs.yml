@@ -7,6 +7,11 @@ docs_dir: docs
 site_dir: site
 exclude_docs: |
   repository/proposed_staged_updates/
+  research/DA-FIDAF/coursework_paper/**/*.aux
+  research/DA-FIDAF/coursework_paper/**/*.bbl
+  research/DA-FIDAF/coursework_paper/**/*.blg
+  research/DA-FIDAF/coursework_paper/**/main.pdf
+  research/DA-FIDAF/coursework_paper/**/page-*.png
 strict: false
 
 theme:
@@ -82,6 +87,7 @@ nav:
       - Research Questions: research/research_questions.md
       - Research Contributions: research/research_contributions.md
       - Scope and Limitations: research/scope_and_limitations.md
+      - Coursework Manuscript: research/DA-FIDAF/coursework_paper/README.md
 
   - Architecture:
       - System Architecture: architecture/system_architecture.md
@@ -173,6 +179,9 @@ nav:
       - Troubleshooting: development/troubleshooting.md
 
   - Governance & Security:
+      - Documentation Quality Audit: repository/COMPREHENSIVE_DOCUMENTATION_QUALITY_AUDIT.md
+      - Documentation Audit Evidence: repository/DOCUMENTATION_AUDIT_EVIDENCE_INDEX.md
+      - Initial GitHub Publication Record: repository/PUBLICATION_COMPLETION_REPORT.md
       - Repository Inventory: repository/REPOSITORY_INVENTORY.md
       - Git Baseline Preservation: repository/GIT_BASELINE_PRESERVATION_REPORT.md
       - Security Audit: repository/REPOSITORY_SECURITY_AUDIT.md
@@ -220,6 +229,7 @@ nav:
           - Evidence Ledger Addendum v1.4: research/DA-FIDAF/GAP-4/GAP_4_CROSS_STAGE_EVIDENCE_LEDGER_ADDENDUM_v1_4.md
       - GAP-5 (Multi-Corpus Generalization):
           - Overview: research/DA-FIDAF/GAP-5/README.md
+          - Manuscript Archive: research/DA-FIDAF/GAP-5/paper_drafting/README.md
           - Protocol v2.0 (Frozen): research/DA-FIDAF/GAP-5/EXP_GAP_5_Protocol_v2_0.md
           - Final Experiment Report: research/DA-FIDAF/GAP-5/GAP_5_FINAL_EXPERIMENT_REPORT.md
           - Post-Pilot Audit: research/DA-FIDAF/GAP-5/GAP_5_POST_PILOT_AUDIT_REPORT.md

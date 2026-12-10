@@ -8,6 +8,8 @@
 
 ## Publication Status Notice
 
+The [manuscript archive](paper_drafting/README.md) links to the current draft, earlier versions, review findings, and outstanding submission checks.
+
 This repository contains research protocols, aggregate experimental evidence, audit reports, and evolving manuscript drafts for the GAP-5 research study. Selected public-safe GAP-5 drafting, citation-verification, aggregate-visual, review, and revision artifacts have been published to this repository as documented in [`paper_drafting/GAP_5_PUBLICATION_MANIFEST_v0_1.md`](paper_drafting/GAP_5_PUBLICATION_MANIFEST_v0_1.md).
 
 - **Repository Publication vs. Academic Publication:** Archiving and publishing research artifacts in this repository is strictly for versioned research transparency and provenance; it does **not** constitute peer-reviewed academic publication, journal/conference acceptance, or a claim of submission readiness.

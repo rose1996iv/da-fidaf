@@ -1,0 +1,5 @@
+# Internal peer review
+
+The manuscript makes an appropriately bounded empirical contribution with matched seeds, separate overlapping source windows, explicit S0--S6 taxonomy and negative results. The seven-arm table distinguishes attribution, governance and local adaptation. The plots now show descriptive sample SD and paired nominal intervals separately; neither establishes superiority to TrimmedMean.
+
+Major remaining limitations: one corpus, small matched-seed sample, synthetic drift, simulated devices, high backdoor evasion, limited attribution robustness and restricted run-level reproducibility. The local protocol citation cannot be assumed publicly available. The diagram is a summary of the full state machine; protocol constants are design choices, and general sensitivity analysis is not established. An independent author must review all evidence and references, approve authorship and complete the AI-use history. Venue-specific format, anonymization and artifact policy remain open. No acceptance prediction is made.

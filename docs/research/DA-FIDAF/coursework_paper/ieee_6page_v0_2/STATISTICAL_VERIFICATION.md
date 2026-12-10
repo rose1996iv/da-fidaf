@@ -1,0 +1,7 @@
+# Statistical verification
+
+Read-only recomputation used Python 3.12.10, NumPy 2.4.2, SciPy 1.17.1 and the 980 JSON runs in `I:/Projects/da-fidaf-runs/phase4_phd_execution/stage_b6_exp_gap3_e6_closed_loop/runs/`. All 98 window/scenario/arm cells had exactly the distinct seeds 42, 101, 202, 303, 404, 505, 606, 707, 808, 909 and recorded frozen thresholds. Pairs were matched by window, scenario, arm and seed. All stored records have six-decimal metrics. The threshold is selected on D_val_cal; primary macro-F1 averages pre-adaptation evaluations at R5--R10. Protocol section 3.1 and section 5 specify workflow and metrics.
+
+W1 S5 full versus C3: 0.8735535 (SD 0.0610840) versus 0.5380994 (SD 0.0610190), paired difference 0.3354541, SD difference 0.0789404, t(9)=13.43798, d_z=4.24946, nominal CI [0.2789836,0.3919246], Wilcoxon W=0, p=0.001953125. W3: 0.5818883 (SD 0.0403911) versus 0.3748931 (SD 0.1269721), difference 0.2069952, SD difference 0.1340781, t(9)=4.88205, d_z=1.54384, CI [0.1110815,0.3029089], W=0, p=0.001953125.
+
+W1 S5 full versus fine-tune forgetting: 0.0445984 (SD 0.0232573) versus 1.2154839 (SD 0.2898898); paired difference -1.1708855, SD difference 0.2938985, t(9)=-12.59845, d_z=-3.98398, CI [-1.3811279,-0.9606431], W=0, p=0.001953125. Results use same shared base and matched seed; compute matching holds per participating client-round but model behavior and samples differ.

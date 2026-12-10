@@ -1,0 +1,5 @@
+# Submission readiness
+
+Internal draft, not submission-ready. The author must verify all reference metadata and underlying claims, historical AI assistance and disclosure, authorship, local artifact availability and target-conference requirements. The GAP-3 runner and run-level outputs have institutional/IP restrictions. No live replication, training or deployment was performed. Matched seeds are not independent datasets; W1 is a subset of W3. The paper discloses synthetic drift, non-DP, simulated clients, TrimmedMean, non-significant findings, and backdoor/stealth limitations.
+
+Internal review: strengths include an explicit threat model, matched-seed comparisons and negative findings. Major limitations include one source corpus, shared checkpoints, synthetic drift, restricted reproduction and no confirmatory full-versus-TrimmedMean comparison. Literature references require final verification and novelty is an empirical evaluation contribution, not a new established optimizer. Author and supervisor roles require confirmation; supervisor has not been added as coauthor.

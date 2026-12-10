@@ -1,0 +1,5 @@
+# Internal manuscript review
+
+The draft is an empirical systems evaluation rather than a claim of a novel class of robust FL algorithms. Positive features include explicit threat budgets, two quorums, retention of adverse and non-significant results, ten matched seeds and familywise correction. W1/W3 share source shards and use different striding, so sampled-row inclusion is not assumed. The F2 figure covers every attack in each corresponding family; intervals are nominal and the source CSV reflects frozen pre-Holm rounding. No conclusion relies on the slight rounded-p discrepancy.
+
+Outstanding manuscript issues: the local protocol is not public and anonymity has not been checked for a selected venue; full-text comparisons and complete reference verification remain incomplete; the architecture's hold and feedback branches are described in caption/text rather than drawn as arrows. Science limitations: one corpus, synthetic drift, small n, shared checkpoints, strong but limited sign flip, competitive TrimmedMean, poor backdoor/stealth performance, restricted artifacts and no physical deployment or DP/SecAgg. No acceptance prediction.

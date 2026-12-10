@@ -42,6 +42,11 @@ htmlcov/
 
 # --- Documentation build outputs ---
 site/
+docs/research/DA-FIDAF/coursework_paper/**/*.aux
+docs/research/DA-FIDAF/coursework_paper/**/*.bbl
+docs/research/DA-FIDAF/coursework_paper/**/*.blg
+docs/research/DA-FIDAF/coursework_paper/**/main.pdf
+docs/research/DA-FIDAF/coursework_paper/**/page-*.png
 
 # --- IDE & OS artifacts ---
 .vscode/

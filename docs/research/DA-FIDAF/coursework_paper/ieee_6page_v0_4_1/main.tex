@@ -1,0 +1,127 @@
+\documentclass[conference,letterpaper,10pt]{IEEEtran}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\title{DA-FIDAF: A Drift-Aware Robust Federated Intrusion Detection Framework for Non-IID IoT Networks}
+\author{\IEEEauthorblockN{Anonymous Authors}}
+\begin{document}\maketitle
+\begin{abstract}
+Federated intrusion detection must adapt to changing traffic while limiting the influence of malicious client updates. We examine DA-FIDAF, a closed-loop framework combining drift monitoring, attribution-guided robust aggregation and replay-based adaptation, under controlled non-IID IoT conditions. A frozen protocol evaluates a compact multilayer perceptron on two overlapping ToN-IoT windows with ten simulated gateways and ten matched seeds. Under synthetic drift and a two-client sign-flip attack, the full system attains validation-calibrated prequential macro-F1 of 0.8736 versus 0.5381 for unprotected replay on the first window, a paired gain of 0.3355 (Holm-adjusted $p=1.17\times10^{-6}$). The corresponding gain on the second window is 0.2070 ($p=0.00348$). On the first window, replay reduces prior-distribution binary-cross-entropy forgetting relative to compute-matched fine-tuning. However, attribution-free trimmed mean is competitive, several second-window comparisons are non-significant, and stealthy attacks and a backdoor expose important limitations. These results support bounded robustness against the evaluated sign-flip attack, rather than universal adversarial protection or a formal privacy guarantee.
+\end{abstract}
+\begin{IEEEkeywords}federated learning, intrusion detection, Internet of Things, concept drift, Byzantine robustness, continual learning\end{IEEEkeywords}
+\section{Introduction}
+The Drift-Aware Federated Intrusion Detection and Attribution Framework (DA-FIDAF) addresses IoT monitoring across gateways with heterogeneous traffic. Federated learning (FL) permits collaborative training without directly centralizing raw records \cite{mcmahan2017fedavg,nguyen2019diot}, but non-identical client distributions, changing traffic and malicious updates complicate security. Neither data locality nor FL alone guarantees differential privacy. Updating a model to accommodate drift also risks forgetting prior traffic, while an outlier filter can suppress benign clients undergoing legitimate change.
+
+We ask: under simulated non-IID clients and controlled covariate drift, how does integrated drift--attack attribution, risk-aware aggregation and replay compare with static, unprotected adaptation, fine-tuning and robust aggregation? Prior work already considers drift and Byzantine behavior together \cite{alhelou2026adaptive}; the research opportunity is a careful matched comparison of their interaction with replay, including failed detection and forgetting, rather than an unsupported claim of first integration.
+
+This paper (1) specifies an event-driven workflow coupling local drift votes, update attribution, tiered aggregation and replay; (2) evaluates matched-seed contrasts against static, replay-only and compute-matched fine-tuning baselines; and (3) reports the conditions where the integrated configuration succeeds and where a robust baseline or an adversary challenges it. The study is a bounded simulation using a frozen protocol, not a deployment or a complete privacy evaluation.
+
+The interaction matters because a distribution shift can change update direction and validation loss even when a client is honest. A malicious client can also influence both a model update and its vote to participate. Treating every unusual update as hostile risks rejecting useful adaptation; accepting all unusual updates exposes the global model to poisoning. Replay seeks to retain prior behavior during adaptation, but its effect depends on the retained data and the training loss. The evaluation therefore separates utility, forgetting and update acceptance rather than treating one detection score as evidence of all three properties.
+\section{Related Work}
+FedAvg and FedProx address decentralized optimization and heterogeneity \cite{mcmahan2017fedavg,li2020fedprox}. Byzantine-tolerant methods include Krum and coordinate-wise robust aggregation \cite{blanchard2017krum,yin2018byzantine}. DÏoT illustrates federated IoT detection \cite{nguyen2019diot}; ToN-IoT provides network data for security evaluation \cite{moustafa2021toniot}. Concept-drift adaptation and replay have broader foundations \cite{gama2014survey,rolnick2019replay}.
+
+Alhelou \emph{et al.} examine drift and Byzantine defense in IIoT with adaptive switching between aggregation modes \cite{alhelou2026adaptive}. Fed-CLIDS studies federated meta-continual intrusion detection \cite{yang2025fedclids}. Our contribution is a specific factorial evaluation of attribution, robust aggregation and replay, including a compute-matched forgetting comparison and explicit adversarial failure cases; it is not a claim that these concepts have not previously been combined.
+
+Federated continual learning also includes concept matching across evolving client distributions \cite{jiang2025concept}, and drift adaptation has been studied with IoT device management \cite{zhou2024driftadaptfl}. These studies motivate adaptive coordination but do not establish the performance of our selected attribution and replay policy. Sequential detection and multiple-testing methods inform the experimental machinery \cite{page1954continuous,holm1979simple}. Differences in data, attacks and measurement preclude an indirect numerical ranking against these papers.
+\section{Proposed DA-FIDAF Methodology}
+\subsection{System Model and Problem Formulation}
+Ten logical gateways collaborate with a server. In adversarial scenarios two clients can manipulate data or updates and can vote for adaptation. The remaining clients experience an imposed shift. These are simulated participants, not physical gateways. Each round first evaluates the previous global model on the unpoisoned environment stream, then obtains drift votes and, subject to quorum, trains candidate clients. The server assesses updates, applies a second quorum and aggregates accepted updates. A committed model is broadcast and the sequential detector resets for accepted clients.
+
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/architecture.pdf}\caption{Evaluated client/server control loop. A failed initial or acceptance quorum holds the previous model. Dashed paths denote hold and next-round feedback. Only full-weight accepted clients reset their monitors on a committed C1/C2 round; no DP or secure aggregation is active.}\label{fig:architecture}\end{figure*}
+
+As shown in Fig.~\ref{fig:architecture}, the attribution mechanism acts on candidate \emph{updates} after local training rather than before replay. A malicious participant may submit an affirmative drift vote; the first gate is therefore a coordination condition, not an authentication guarantee. The second gate requires three full-weight accepts and is distinct from the initial vote quorum. Base FedAvg is the standard sample-weighted objective $\min_\theta\sum_k(n_k/\sum_j n_j)F_k(\theta)$; the later gated, hybrid rounds are a different update policy, not optimization of this objective by ordinary FedAvg.
+
+\subsection{Drift Monitoring and Participation Control}
+Client $k$ votes when its maximum population stability index (PSI) is at least 0.25 or its Page--Hinkley detector signals change. The PSI uses five bins fitted on a client-local, disjoint reference; Page--Hinkley uses threshold 0.10, offset 0.005 and at least three observations. Let $A_t$ denote voting clients. If $|A_t|<3$, no update is trained or broadcast. Otherwise each candidate performs eight AdamW steps with batches of 64: replay arms use 32 current and 32 reservoir samples, whereas the fine-tuning arm uses 64 current samples. Both receive 512 sample presentations per participating client-round. This matching controls the step budget, not the composition of training data.
+
+For feature $j$, PSI is $\sum_b(q_{j,b}-p_{j,b})\log(q_{j,b}/p_{j,b})$, using smoothed normalized reference and current proportions. The maximum is compared using $\ge0.25$. Given a loss observation $x_n$, the sequential monitor updates $\bar x_n=\bar x_{n-1}+(x_n-\bar x_{n-1})/n$, $C_n=C_{n-1}+x_n-\bar x_n-0.005$, and $m_n=\min(m_{n-1},C_n)$. It signals when $n\ge3$ and $C_n-m_n>0.10$. Counts and cumulative statistics reset for accepted clients only after a committed C1/C2 round.
+
+Each replay reservoir is client-proportional and stratified from that client's FL training data, sampled without replacement up to 500 rows and frozen. Single-class reservoirs are allowed. Current and replay batches use shuffled-cycle sampling. The local update is $\Delta_{t,k}=M_{t,k}-M_{t-1}$; local training uses AdamW \cite{adamw} with learning rate 0.002, weight decay $10^{-4}$ and gradient clipping at 5.0.
+
+\subsection{Drift--Attack Attribution}
+The server compares each update with the candidate cohort's coordinate median using norm ratio and cosine similarity, and measures change in binary cross-entropy on a separate validation probe. A drift-stratified loss score and geometric risk are dampened for suitably aligned drifted updates. The combined instantaneous risk and persistent score are
+\begin{equation}
+\begin{aligned}
+s_{t,k}&=0.55g_{t,k}+0.45\min(3.5,v_{t,k}),\\
+e_{t,k}&=0.6e_{t-1,k}+0.4s_{t,k},
+\end{aligned}
+\end{equation}
+with $e_{t,k}=s_{t,k}$ at first attribution. $g$ is the geometry risk and $v$ is the drift-stratified probe-loss score; the frozen protocol specifies their clipping and non-finite guards \cite{protocol}. A catastrophic update or two strikes is quarantined; otherwise scores at least 1.15, at least 0.75, or below 0.75 receive weights 0.10, 0.35, or 1.00, respectively. A strike uses threshold 1.65. The attributor does not receive ground-truth client roles.
+
+Let $\widetilde\Delta_t$ be the coordinate median of candidate updates. The norm ratio $r=\|\Delta_{t,k}\|/\max(\|\widetilde\Delta_t\|,10^{-9})$ and cosine $c$ (with both norms floored at $10^{-9}$) define $g=\mathbf1[c<0]\min(3,3|c|)+\mathbf1[r>2.5]\min(3,0.8(r-2.5))$. Non-finite updates use $g=6$ and are catastrophic. Probe risk is $v=\max(0,(\Delta\ell_k-m_k^{\rm ref})/\max(\mathrm{MAD},0.015))$; the reference is the median of the same drift-flag cohort when at least two members exist, otherwise the cohort median. MAD is taken about the overall cohort median. For a PSI-flagged client with $c\ge0.15$ and $r<3$, $g$ and $v$ are multiplied by 0.25 and 0.40 respectively. A catastrophic update is non-finite, has $r\ge5$, or has $c\le-0.35$ and $r\ge2$. A strike increments for catastrophic behavior or $e\ge1.65$ and otherwise decays by one to a floor of zero. The action thresholds use the persistent $e$, not the instantaneous $s$.
+
+\subsection{Risk-Aware Update Governance and Aggregation}
+Let $A_t^+=\{k\in A_t:a_k=1\}$ and $R_t=\{k\in A_t:a_k>0\}$ after attribution; if $|A_t|<3$ set both empty. A commit requires $|A_t|\ge3$ and $|A_t^+|\ge3$. For retained updates with positive weights $a_k$ and stream sizes $n_k$, the update is
+\begin{equation}
+\Delta_t=\begin{cases}
+\frac12\mathrm{WAvg}+\frac12\mathrm{Trim}_{0.15},& |R_t|\ge5\text{ and }|A_t^+|\ge3,\\
+\mathrm{WAvg}(\Delta_k,a_kn_k),&3\le|R_t|<5\text{ and }|A_t^+|\ge3,\\
+0,&|A_t|<3\text{ or }|A_t^+|<3,
+\end{cases}
+\end{equation}
+where $R_t$ is the retained set; both first-line terms use updates $\{\Delta_k:k\in R_t\}$, and WAvg uses weights $a_kn_k$. Otherwise the model remains unchanged. This hybrid combines a weighted mean with an unweighted coordinate-wise trimmed mean; it should not be interpreted as assigning the tier weight to both components.
+
+The trim count per tail is $\lfloor0.15|R_t|\rfloor$, which is zero for five or six retained updates; with three or four retained updates the hybrid falls back to WAvg. The separate attribution-free baseline instead uses TrimmedMean(0.20) on the initial candidate cohort. After a successful commit, $M_t=M_{t-1}+\Delta_t$; if either quorum fails, $M_t=M_{t-1}$.
+
+The evaluation does not establish that any individual C1 signal identifies the cause of a shift. Cohort-dependent median geometry can change with the participants, and the probe-loss signal may react to both benign distribution change and poisoning. The damping rule attempts to reduce false suspicion of aligned drift; the scenario labels are used only for evaluation telemetry, not by the attribution function.
+\subsection{Continual Replay Adaptation}
+Replay retains a client-local reservoir selected from the base FL training split. The 32/32 mixture and eight-step budget operate before the server evaluates C1 and C2, as shown in Fig.~\ref{fig:architecture}; the matched fine-tune arm instead uses current examples only.
+\section{Experimental Setup}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/methodology_workflow.pdf}\caption{Experimental workflow from corpus preparation through matched-seed inference; W1 and W3 share source shards and are analyzed separately.}\label{fig:workflow}\end{figure}
+The frozen GAP-3 protocol \cite{protocol} uses ToN-IoT network windows W1 (89,269 rows) and W3 (191,738 rows), with overlapping source shards; results are never pooled or treated as independent datasets. Existing temporal splits and preprocessing are followed by a stratified train split: 85\% for FL and 15\% for a prior-distribution forgetting audit. Validation calibration, PSI reference, probe and round streams are disjoint; test data are excluded from calibration, probing and adaptation. CompactMLP has two hidden layers of 64 and 32 units, layer normalization, GELU and 0.1 dropout. Base training uses ten rounds, two local epochs, batch size 1024, AdamW at $0.005$, and label-skew Dirichlet $\alpha=0.5$ over ten simulated clients.
+
+\begin{table}[t]\caption{Evaluation configuration}\label{tab:setup}\centering
+\begin{tabular}{lp{0.65\columnwidth}}\toprule
+Setting & Configuration \\\midrule
+Corpus & ToN-IoT W1/W3 overlapping source shards; separate analyses \\
+Clients & 10 simulated; Dirichlet label skew $\alpha=0.5$ \\
+Backbone & CompactMLP: 64--32 hidden units \\
+Shift & R4--R10, 8 honest clients, 3 features \\
+Threat & 2/10: label flip, feature poison, backdoor, sign flip; ALIE exploratory \\
+Arms & Static, replay-only, trimmed mean, fine-tune, binary, full, calibrated \\
+Inference & 10 matched seeds; paired tests, within-family Holm \\\bottomrule
+\end{tabular}\end{table}
+
+The workflow in Fig.~\ref{fig:workflow} uses W1 source shards 22--23 at stride 15; W3 uses shards 8--23 at stride 80. They share source time windows but differently strided samples should not be assumed to form literal row subsets. The chronological loader uses a 300-second embargo. Train-only preprocessing uses median imputation, robust median/IQR scaling, missing indicators where needed and clipping; tensors are additionally clipped to $[-10,10]$. The binary label is benign versus attack; resulting feature dimensions are 11 (W1) and 10 (W3). W1 train/validation/test contain 62,488/13,303/13,253 rows, W3 147,355/33,693/10,547. Validation-derived threshold calibration is fixed before the trajectories; the validation probe, drift reference and stream use separate row roles. The untouched test split supports a post-round audit and is not the primary prequential stream. The sampling and temporal split checks reduce leakage risk within this design but do not make the overlapping windows independent.
+
+Each trajectory spans ten subsequent rounds; R1--R3 are clean and, in drift scenarios, R4--R10 shift three features of eight honest clients by $1.5+\mathcal N(0,0.1^2)$. S0 is stationary and S1 benign drift. In S2--S5, two other clients are adversarial: S2 flips 40\% of their labels; S3 adds Gaussian feature noise (SD 3) to 40\% of samples; S4 stamps two features with 5 and changes 30\% of attack-class labels to benign; S5 sends $-8$ times the honest update. S6 is an exploratory omniscient ALIE update attack \cite{alie} based on honest cohort statistics, with the two attackers skipping local training. All attacks operate in R4--R10 and force an affirmative vote. S2--S5 form the primary attack families; S6 is not a confirmatory attack hypothesis. The evaluation stream remains unpoisoned. Seven arms include static, replay with weighted FedAvg, replay with coordinate TrimmedMean(0.20), fine-tuning with C1/C2, binary attribution, full C1/C2/C3, and calibrated attribution. Base checkpoints are shared within matched cells. The main outcome is mean pre-adaptation macro-F1 in R5--R10 at a threshold selected on validation and frozen; forgetting is the R10 minus base BCE on the prior audit set.
+
+There are 980 trajectories, from 98 window/scenario/arm cells with ten seeds each, but the statistical unit is the matched seed ($n=10$), not a client-round or trajectory total. The protocol-frozen confirmatory analysis uses two-sided paired $t$ tests and within-family Holm correction, with Wilcoxon as a companion and window-specific families. Public preregistration is not established. Confidence intervals are nominal per-comparison, not multiplicity-adjusted. A separate calibration set of two seeds and the pilot are excluded from confirmatory testing. Four families per window comprise 34 primary tests in total. The forgetting metric is $L_{\rm BCE}(M_{10};D_{\rm prior})-L_{\rm BCE}(M_0;D_{\rm prior})$; a larger positive value indicates worse prior-distribution loss.
+\section{Results and Discussion}
+\begin{figure*}[t]\centering\includegraphics[width=0.94\textwidth]{figures/comparative_results.pdf}\caption{Mean pre-adaptation macro-F1 across ten matched seeds for all four primary attack scenarios. TrimmedMean is an exploratory baseline; fine-tuning and replay differ in sample composition. No error bars are implied.}\label{fig:comparison}\end{figure*}
+Across all 34 protocol-frozen primary tests, 13 are Holm-favorable, none Holm-adverse, five raw-only and 16 non-significant. Counts summarize distinct hypotheses, not independent replications.
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/paired_effects.pdf}\caption{Full system minus replay-only prequential macro-F1 for the complete F2 family in each window. Circles indicate Holm-favorable tests; squares indicate non-significant tests. Intervals are nominal 95\% paired $t$ intervals, not multiplicity-adjusted. W1 and W3 overlap.}\label{fig:effects}\end{figure}
+\begin{table}[t]\caption{Selected sign-flip outcomes, matched seeds ($n=10$)}\label{tab:results}\centering
+\begin{tabular}{lcc}\toprule & W1 & W3\\\midrule
+Full macro-F1 (mean $\pm$ SD) & .8736 $\pm$ .0611 & .5819 $\pm$ .0404\\
+Replay-only macro-F1 & .5381 $\pm$ .0610 & .3749 $\pm$ .1270\\
+Paired difference & +.3355 & +.2070\\
+Nominal 95\% CI & [.2790,.3919] & [.1111,.3029]\\
+Holm-adjusted $p$ & $1.17\!\times\!10^{-6}$ & .00348\\
+TrimmedMean macro-F1$^\dagger$ & .8887 & .5749\\\bottomrule
+\end{tabular}\\$^\dagger$Descriptive exploratory comparison; no equivalence claim.
+\end{table}
+\subsection{Detection Performance and Robustness}
+Table~\ref{tab:results} contrasts the full system with replay-only weighted averaging in the sign-flip scenario. Figure~\ref{fig:comparison} shows all four attack scenarios and five arms; Fig.~\ref{fig:effects} shows all paired F2 contrasts. The paired effect sizes are $d_z=4.249$ and $1.544$ on W1 and W3, respectively. These gains do not isolate attribution from the hybrid aggregator. Indeed, the attribution-free TrimmedMean baseline is competitive on both windows; its descriptive difference is not a confirmatory demonstration of superiority or equivalence.
+\subsection{Continual Adaptation and Forgetting}
+Under W1 sign flip, full replay versus compute-matched fine-tuning reduces the prior-audit forgetting difference by 1.1709 BCE units (95\% CI $[-1.3811,-0.9606]$, Holm $p=2.03\times10^{-6}$). This is conditional on the chosen audit distribution.
+
+\subsection{Attribution Safety and Adversarial Failure Modes}
+The W3 full-versus-static comparisons under all four primary attack scenarios are non-significant after correction. Non-significance does not prove equality. W1 gains against replay-only on poisoning and backdoor scenarios coexist with high malicious weight acceptance, so improved macro-F1 should not be equated with reliable identification of those attacks. The report records malicious weight acceptance of 0.956--1.000 across several small-update settings and W1 triggered backdoor evasion of 0.9988 across adapting arms. Evasion is the fraction of attack-class test copies stamped with the trigger and predicted benign; higher is worse. These diagnostics are exploratory, not additional Holm-confirmed hypotheses.
+
+The fine-tuning comparison uses the same number of local optimizer steps and sample presentations when the same participants train, but it compares different input mixtures; it isolates the specified policy contrast rather than proving that replay alone explains every difference. On W3, severe class imbalance and variance are plausible contributors to the weaker results; the experiment does not identify their individual causal effects. High malicious acceptance also shows that a useful global metric can coexist with undetected adversarial behavior. Under stationary control the report describes 98.1\% and 99.4\% adaptation-step savings on W1 and W3 relative to an 800-step reference. These are descriptive simulator telemetry, not real-device energy or latency savings.
+
+\subsection{Computational Efficiency}
+On the desktop, the reported W1 label-flip wall time is approximately 3.98 seconds for the full system versus 3.84 seconds for replay-only over ten rounds. This descriptive comparison includes probing and is hardware- and implementation-specific. It does not establish embedded feasibility. Future studies would need to examine attribution-free robust baselines and additional attacks directly, as well as the trade-off between client retention and malicious acceptance.
+
+\subsection{Threats to Validity}
+This evaluation uses a desktop GPU and controlled synthetic covariate drift rather than natural conditional drift. The source windows overlap; the clients are logical simulations. The experiments are non-DP and do not validate secure aggregation or cross-dataset transfer. Stored run-level metrics have six-decimal precision. The original analysis rounds raw $p$ values to eight decimal places before Holm correction; table values are independently recomputed from stored metrics with full-precision correction, and the discrepancy is documented separately. These limitations constrain both statistical and operational generalization.
+
+\subsection{Availability}
+The protocol and aggregate reports exist locally, while external runners and run-level artifacts are restricted pending institutional and intellectual-property review. This paper does not assert public artifact availability. An anonymized supplement would require separate authorization and must comply with the selected venue's policies.
+\section{Conclusion}
+In controlled non-IID ToN-IoT simulations, integrated drift-triggered adaptation and robust update handling improved macro-F1 over unprotected replay under the evaluated sign flip and reduced W1 forgetting against compute-matched fine-tuning. Competitive trimmed mean, non-significant W3 comparisons and high backdoor evasion limit the claim. Future work can examine stronger threats and privacy mechanisms under separately specified protocols.
+\section*{AI Assistance}
+OpenAI Codex assisted with literature lookup, statistical reconciliation, drafting and manuscript preparation. The author is responsible for verification; the complete historical AI-use record and venue-specific disclosure remain to be confirmed.
+\IEEEtriggeratref{9}
+\bibliographystyle{IEEEtran}\bibliography{references}
+\end{document}

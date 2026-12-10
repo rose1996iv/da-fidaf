@@ -1,0 +1,7 @@
+# Provisional IEEE format check
+
+Uses installed IEEEtran conference 10pt US Letter class and IEEEtran bibliography; two columns, IEEE native author blocks, figure captions below and table captions above. Final PDF has six pages and embedded fonts. The official IEEE template page https://www.ieee.org/conferences/publishing/templates.html returned an internal access error during this session, so direct verification of every current official instruction was not possible. No venue selected; venue-specific page limits, anonymity and disclosure are unverified. Named author order and affiliation are provisional, including coauthor consent. University wording cross-checked against https://geu.ac.in/about-us/about-overview; department reference https://csitgeu.in/wp/. No email, ORCID or corresponding author was invented.
+
+v0.4.1 uses IEEEtran reference-column trigger for final-page balance; no margin, body-font or line-spacing changes. Inspect final log for the remaining underfull boxes. No venue compliance is claimed. The IEEE template webpage remained unavailable to the earlier direct check.
+
+v0.5 compiles to six US Letter pages with embedded fonts, four figures, three tables and 17 references. The final log reports one underfull hbox (badness 1558) and one underfull vbox (1735), with no overfull-box or undefined-reference warning. Current official venue requirements and author identity/disclosure confirmation remain open.

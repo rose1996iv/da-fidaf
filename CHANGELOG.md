@@ -2,6 +2,11 @@
 
 All notable engineering and research milestones for **DA-FIDAF** are recorded in this file.
 
+## Unreleased documentation
+
+- Added entry points for local software checks and public research provenance.
+- Added the repository URL to the software citation and documented the public contribution boundary.
+
 ## 2026-12-11 — Manuscript archives and documentation audit
 
 - Added the GAP-5 v0.4 draft and v0.5 figure sources, with Phase 9, 12, and 14 review and verification records. [GAP-5 manuscript archive](docs/research/DA-FIDAF/GAP-5/paper_drafting/README.md)

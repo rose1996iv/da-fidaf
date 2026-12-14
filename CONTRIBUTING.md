@@ -15,4 +15,4 @@ All changes proposed within this repository must adhere to:
    - `python -m dafidaf.repo_guard check-files <changed_files>`
    - `gitleaks dir --redact --config .gitleaks.toml .`
 5. **Explicit Authorization Gates:** Do not execute Experiment E5 (`HOLD`), claim formal DP/SecAgg deployment guarantees, or start Phase 4 architectural changes without explicit researcher authorization.
-6. **Pull Requests & Issues:** Use the templates under `.github/ISSUE_TEMPLATE/` and `.github/PULL_REQUEST_TEMPLATE.md`.
+6. **Pull Requests & Issues:** Use the templates under `.github/ISSUE_TEMPLATE/` and `.github/PULL_REQUEST_TEMPLATE.md`. Link public sources when referring to research. Keep restricted inputs, unpublished manuscripts and internal reviews out of public contributions. See the [research provenance guide](RESEARCH_PROVENANCE.md).

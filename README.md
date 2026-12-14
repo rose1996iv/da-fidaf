@@ -4,7 +4,9 @@
 - **Repository Visibility:** Public (`https://github.com/rose1996iv/da-fidaf`)
 - **Documentation Platform:** MkDocs Material (`mkdocs.yml`)
 
-> **A robust, privacy-preserving, and continually adaptive federated intrusion detection framework for heterogeneous IoT/IIoT networks under Non-IID data, concept drift, and adversarial threats.**
+DA-FIDAF is research software for studying federated intrusion detection under non-IID data, concept drift and adversarial effects in IoT and IIoT settings.
+
+Start with the [installation guide](docs/development/installation.md) and [reproducibility checks](REPRODUCIBILITY.md). Use the [research provenance guide](RESEARCH_PROVENANCE.md) to find public evidence and [CITATION.cff](CITATION.cff) to cite the software.
 
 ---
 

@@ -5,6 +5,7 @@ message: >-
   development. No DOI, license, or formal publication venue has been assigned
   yet. Update publication identifiers once formally assigned.
 type: software
+repository-code: "https://github.com/rose1996iv/da-fidaf"
 version: "0.1.0"
 date-released: "2026-11-24"
 authors:

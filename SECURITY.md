@@ -11,6 +11,7 @@ Adversarial modules under `src/dafidaf/attacks/` (`label_flip`, `data_poisoning`
 ## 3. Secret Hygiene and Data Governance
 
 - Never commit `.env`, API keys, tokens, passwords, private keys, or machine-local credentials.
+- Apply the same disclosure checks to public issues, pull requests and attachments. Follow the reporting process below for security-sensitive details.
 - Automated secret scanning is enforced via Gitleaks v8 (`.gitleaks.toml`) locally, in pre-commit/pre-push hooks (`.pre-commit-config.yaml`), and in GitHub Actions (`.github/workflows/secret-scan.yml`).
 - Raw IoT datasets, PCAPs, and files exceeding `10 MiB` are blocked by `.gitignore` and `dafidaf.repo_guard`.
 
